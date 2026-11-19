@@ -157,27 +157,27 @@ try {
     }
 
     $catLimitCheck = $pdo->prepare("
-        SELECT c.allocated_amount, 
+        SELECT c.name, c.allocated_amount, 
                COALESCE(SUM(msa.amount), 0) AS total_category_allocated
         FROM budget_categories c
         LEFT JOIN budget_subcategories bs ON bs.category_id = c.id
         LEFT JOIN monthly_subcategory_allocations msa ON msa.subcategory_id = bs.id
         WHERE c.id = :category_id
-        GROUP BY c.id, c.allocated_amount
+        GROUP BY c.id, c.name, c.allocated_amount
         FOR UPDATE
     ");
     $catLimitCheck->execute(['category_id' => $categoryId]);
     $catLimitRow = $catLimitCheck->fetch(PDO::FETCH_ASSOC);
 
-    if ($catLimitRow) {
+    // Enforce strict parent annual budget limits for statutory capped categories: SK, BCPC, and PSA (55% max)
+    if ($catLimitRow && in_array(strtoupper($catLimitRow['name']), ['SK', 'BCPC', 'PSA'], true)) {
         $annualCategoryBudget = (float)$catLimitRow['allocated_amount'];
         $alreadyAllocated = (float)$catLimitRow['total_category_allocated'];
 
         if ($alreadyAllocated + $amount > $annualCategoryBudget + 0.005) {
             throw new InvalidArgumentException(sprintf(
-                'The allocation exceeds the parent category\'s annual budget limit',
-                $annualCategoryBudget,
-                $alreadyAllocated
+                'The allocation exceeds the statutory annual budget limit for %s',
+                $catLimitRow['name']
             ));
         }
     }
@@ -202,11 +202,6 @@ try {
         ]);
         $allocationId = (int)$existingAlloc['id'];
     } else {
-        $insertAlloc = $pdo->prepare("
-            INSERT INTO monthly_allocation_details
-                (revenue_id, subcategory_id, amount, allocation_date, created_by)
-            VALUES (:revenue_id, :subcategory_id, :amount, :allocation_date, :created_by)
-        ");
         $insert = $pdo->prepare("
             INSERT INTO monthly_subcategory_allocations
                 (revenue_id, subcategory_id, amount, allocation_date, created_by)

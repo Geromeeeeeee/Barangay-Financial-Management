@@ -71,7 +71,7 @@ try {
         exit();
     }
 
-    $annualIncome = Budget::income($pdo);
+    $annualIncome = Budget::income($pdo, $year);
 
     $stmt = $pdo->prepare("
         SELECT source, SUM(amount) AS total_amount, COUNT(*) AS entry_count

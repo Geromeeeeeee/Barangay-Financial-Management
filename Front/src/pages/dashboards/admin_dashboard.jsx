@@ -9,8 +9,11 @@ import { useDashboardStats } from "../../custom_hooks/use_dashboard_stats";
 import RecentActivity from "../../components/recent_activity";
 import BudgetBalances from "../../components/budget_balances";
 import AnnualBudgetReleaseSection from "../../components/annual_budget_release_section";
+import BalanceModal from "../../components/balance_modal";
 
 export default function AdminDashboard({ user }) {
+    const [isModalOpen, setIsmodalOpen] = useState(false);
+    const [selectedDeficitCategory, setSelectedDeficitCategory] = useState(null);
     const { stats, loading, error, refresh } = useDashboardStats();
     const [activityType, setActivityType] = useState("revenue");
     const [hiddenCategories, setHiddenCategories] = useState({});
@@ -55,6 +58,17 @@ export default function AdminDashboard({ user }) {
     return (
         <div className="dashboard-page admin-view">
             {error && <div className="alert alert-error">{error}</div>}
+            
+            {isModalOpen && (
+                <BalanceModal 
+                    onClose={() => { 
+                        setIsmodalOpen(false); 
+                        setSelectedDeficitCategory(null); 
+                    }} 
+                    category={selectedDeficitCategory}
+                    formatPeso={formatPeso}
+                />
+            )}
 
             <div className="top-split-layout">
                 <div className="hero-wrapper">
@@ -80,6 +94,12 @@ export default function AdminDashboard({ user }) {
                 toggleCategory={toggleCategory} 
                 toggleAll={toggleAll} 
                 formatPeso={formatPeso} 
+                onOpenDeficitModal={(category) => {
+                    if (Number(category.balance) < 0) {
+                        setSelectedDeficitCategory(category);
+                        setIsmodalOpen(true);
+                    }
+                }}
             />
 
             <AnnualBudgetReleaseSection stats={stats} loading={loading} formatPeso={formatPeso} isVisible={!isFullyHidden} />

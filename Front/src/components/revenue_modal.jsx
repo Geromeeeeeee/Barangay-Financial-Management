@@ -227,7 +227,7 @@ export default function Revenue_Modal({ setIsModalOpen, unreleasedAnnualBudget =
 
                         {isScanning && (
                             <div className="ocr-scanning-text">
-                                <ScanLine size={16} /> Scanning receipt using Tesseract OCR...
+                                <ScanLine size={16} /> Scanning receipt...
                             </div>
                         )}
 

@@ -217,6 +217,9 @@ function ReceiptAllocationModal({ receipt, apiUrl, onClose, onSaved, showToast, 
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
+    // Compute today's date in YYYY-MM-DD format for the max attribute
+    const todayDate = new Date().toISOString().split('T')[0];
+
     const load = useCallback(() => Promise.all([
         axios.get(`${apiUrl}budget/categories.php`, { withCredentials: true }),
         axios.get(`${apiUrl}budget/allocations.php?receipt_id=${receipt.id}`, { withCredentials: true })
@@ -294,7 +297,9 @@ function ReceiptAllocationModal({ receipt, apiUrl, onClose, onSaved, showToast, 
                     ? <label><span>Existing item</span><select value={subcategoryId} onChange={(event) => setSubcategoryId(event.target.value)} required><option value="">Select item</option>{items.map((item) => <option key={item.id} value={item.id}>{item.category_name} / {item.name}</option>)}</select></label>
                     
                     : <><label><span>Major category</span><select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} required><option value="">Select category</option>{allowedCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label><label><span>New item name</span><input value={name} onChange={(event) => setName(event.target.value)} required /></label></>}
-                <label><span>Allocation date</span><input type="date" value={allocationDate} onChange={(event) => setAllocationDate(event.target.value)} required /></label>
+                
+                <label><span>Allocation date</span><input type="date" value={allocationDate} max={todayDate} onChange={(event) => setAllocationDate(event.target.value)} required /></label>
+                
                 <label><span>Amount</span><input type="number" min="0.01" max={remaining} step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label>
                 <div className="revenue-modal-actions">
                     <button type="button" className="filter-clear" onClick={onClose}>Close</button>

@@ -7,7 +7,8 @@ class Budget
 
         $stmt = $database->prepare("
             SELECT COALESCE(SUM(nta), 0) AS nta,
-                COALESCE(SUM(local_income), 0) AS local_income
+                COALESCE(SUM(local_income), 0) AS local_income,
+                COALESCE(SUM(amount), 0) AS total_annual_income
             FROM revenues
             WHERE record_type = 'annual_budget' AND status = 'verified'
             AND YEAR(created_at) = :year
@@ -17,28 +18,25 @@ class Budget
 
         $nta = round((float)$row['nta'], 2);
         $localIncome = round((float)$row['local_income'], 2);
+        $totalAnnualIncome = round((float)$row['total_annual_income'], 2);
 
         return [
             'nta' => $nta,
             'local_income' => $localIncome,
-            'total_annual_income' => round($nta + $localIncome, 2),
+            'total_annual_income' => $totalAnnualIncome,
         ];
     }
 
     public static function predefinedAllocations(array $income): array
     {
         $total = (float)$income['total_annual_income'];
+
+        // Strict statutory fixed rules
         $allocations = [
-            'Development Fund' => round((float)$income['nta'] * 0.20, 2),
             'SK' => round($total * 0.10, 2),
-            'BDRRMF' => round($total * 0.05, 2),
-            'GAD' => round($total * 0.05, 2),
-            'SCPWD' => round($total * 0.02, 2),
-            'PSA' => round($total * 0.55, 2),
             'BCPC' => round($total * 0.01, 2),
         ];
-        $prescribedTotal = array_sum($allocations);
-        $allocations['MOOE'] = max(0.0, round($total - $prescribedTotal, 2));
+        
         return $allocations;
     }
 
@@ -46,73 +44,103 @@ class Budget
     {
         $year = $year ?? (int)date('Y');
         $income = self::income($database, $year);
-        $allocations = self::predefinedAllocations($income);
-        $mooeCategory = $database->prepare('
-            SELECT id, name, allocated_amount
-            FROM budget_categories
-            WHERE name = :name AND is_custom = 0
-            FOR UPDATE
-        ');
-        $mooeCategory->execute(['name' => 'MOOE']);
-        $mooeCategoryRow = $mooeCategory->fetch(PDO::FETCH_ASSOC);
+        $total = (float)$income['total_annual_income'];
 
-        if ($mooeCategoryRow) {
-            self::validateMooeDistribution($database, (int)$mooeCategoryRow['id'], $allocations['MOOE']);
+        // 1. Enforce fixed statutory rules for SK (10%) and BCPC (1%)[cite: 1]
+        $skStmt = $database->prepare('
+            UPDATE budget_categories 
+            SET allocated_amount = :amount 
+            WHERE name = "SK" AND is_custom = 0
+        ');
+        if ($skStmt) {
+            $skStmt->execute(['amount' => round($total * 0.10, 2)]);
         }
 
-        $update = $database->prepare('
-            UPDATE budget_categories
-            SET allocated_amount = :allocated_amount
-            WHERE name = :name AND is_custom = 0
+        $bcpcStmt = $database->prepare('
+            UPDATE budget_categories 
+            SET allocated_amount = :amount 
+            WHERE name = "BCPC" AND is_custom = 0
         ');
-
-        foreach ($allocations as $name => $amount) {
-            $update->execute(['name' => $name, 'allocated_amount' => $amount]);
+        if ($bcpcStmt) {
+            $bcpcStmt->execute(['amount' => round($total * 0.01, 2)]);
         }
 
-        return $income;
-    }
-
-    public static function validateMooeDistribution(PDO $database, int $categoryId, float $allocation): void
-    {
-        $items = $database->prepare('
-            SELECT id, spent_amount
-            FROM budget_subcategories
-            WHERE category_id = :category_id AND is_active = 1
-            ORDER BY id
-            FOR UPDATE
+        // 2. Dynamically calculate each subcategory's allocated amount from monthly_subcategory_allocations for this fiscal year
+        $syncSubcategoryAllocated = $database->prepare('
+            UPDATE budget_subcategories s
+            SET s.allocated_amount = COALESCE((
+                SELECT SUM(a.amount)
+                FROM monthly_subcategory_allocations a
+                JOIN revenues r ON r.id = a.revenue_id
+                WHERE a.subcategory_id = s.id
+                  AND r.status = "verified"
+                  AND YEAR(a.allocation_date) = :year
+            ), 0)
         ');
-        $items->execute(['category_id' => $categoryId]);
-        $rows = $items->fetchAll(PDO::FETCH_ASSOC);
-        $count = count($rows);
-        if ($count === 0) {
-            return;
+        if ($syncSubcategoryAllocated) {
+            $syncSubcategoryAllocated->execute(['year' => $year]);
         }
 
-        $allocationCents = max(0, (int)round($allocation * 100));
-        $baseCents = intdiv($allocationCents, $count);
-        $remainderCents = $allocationCents % $count;
-        foreach ($rows as $index => $row) {
-            $itemAllocation = ($baseCents + ($index < $remainderCents ? 1 : 0)) / 100;
-            if ($itemAllocation + 0.005 < (float)$row['spent_amount']) {
-                throw new InvalidArgumentException(
-                    'MOOE items cannot be redistributed because the annual allocation for item #' .
-                    $row['id'] . ' would fall below its recorded spending.'
-                );
+        // 3. Dynamically calculate parent category allocations by summing their subcategories (excluding SK and BCPC)
+        $syncCategoryAllocated = $database->prepare('
+            UPDATE budget_categories c
+            SET c.allocated_amount = COALESCE((
+                SELECT SUM(s.allocated_amount)
+                FROM budget_subcategories s
+                WHERE s.category_id = c.id
+                  AND s.is_active = 1
+            ), c.allocated_amount)
+            WHERE c.name NOT IN ("SK", "BCPC")
+        ');
+        if ($syncCategoryAllocated) {
+            $syncCategoryAllocated->execute();
+        }
+
+        // 4. Enforce PSA (PS) maximum cap at 55% of total annual income[cite: 1]
+        $psCheck = $database->prepare('SELECT allocated_amount FROM budget_categories WHERE name = "PSA"');
+        if ($psCheck) {
+            $psCheck->execute();
+            $psAllocated = (float)$psCheck->fetchColumn();
+            $maxPsAllowed = round($total * 0.55, 2);
+
+            if ($psAllocated > $maxPsAllowed) {
+                $psUpdate = $database->prepare('UPDATE budget_categories SET allocated_amount = :max WHERE name = "PSA"');
+                if ($psUpdate) {
+                    $psUpdate->execute(['max' => $maxPsAllowed]);
+                }
             }
         }
 
-        $update = $database->prepare('
-            UPDATE budget_subcategories
-            SET allocated_amount = :allocated_amount
-            WHERE id = :id
+        // 5. Sync category spent amounts for the fiscal year
+        $catSpent = $database->prepare('
+            UPDATE budget_categories c
+            SET c.spent_amount = COALESCE((
+                SELECT SUM(e.amount)
+                FROM expenditures e
+                WHERE e.category_id = c.id
+                  AND e.status = "verified"
+                  AND YEAR(e.created_at) = :year
+            ), 0)
         ');
-        foreach ($rows as $index => $row) {
-            $itemAllocation = ($baseCents + ($index < $remainderCents ? 1 : 0)) / 100;
-            $update->execute([
-                'id' => $row['id'],
-                'allocated_amount' => number_format($itemAllocation, 2, '.', ''),
-            ]);
+        if ($catSpent) {
+            $catSpent->execute(['year' => $year]);
         }
+
+        // 6. Sync subcategory spent amounts for the fiscal year
+        $subSpent = $database->prepare('
+            UPDATE budget_subcategories s
+            SET s.spent_amount = COALESCE((
+                SELECT SUM(e.amount)
+                FROM expenditures e
+                WHERE e.subcategory_id = s.id
+                  AND e.status = "verified"
+                  AND YEAR(e.created_at) = :year
+            ), 0)
+        ');
+        if ($subSpent) {
+            $subSpent->execute(['year' => $year]);
+        }
+
+        return $income;
     }
 }

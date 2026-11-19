@@ -210,7 +210,9 @@ export default function Expenditure() {
                                             </div>
                                             {canModify && subcategory.is_active && (
                                                 <div className="subcategory-actions">
+                                                    {/**
                                                     <button type="button" onClick={() => setSubcategoryForm(subcategory)}>Edit</button>
+                                                    */}
                                                     <button type="button" onClick={() => handleArchive(subcategory.id)}>Archive</button>
                                                 </div>
                                             )}
