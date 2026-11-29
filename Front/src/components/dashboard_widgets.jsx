@@ -1,3 +1,5 @@
+import "../styles/card.css"
+
 export const IconUsers = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -108,7 +110,7 @@ export const IconArrowRight = () => (
 // ======================== WIDGETS ========================
 export function StatCard({ Icon, label, value, trend, accent }) {
     return (
-        <div className={`stat-card stat-${accent}`}>
+        <div className={`card stat-${accent}`}>
             <div className="stat-top">
                 <span className="stat-icon">
                     {/* If Icon is a string (like "₱"), render as text. Otherwise, render as SVG component */}
@@ -118,9 +120,9 @@ export function StatCard({ Icon, label, value, trend, accent }) {
                         <Icon />
                     )}
                 </span>
-                <span className="stat-label">{label}</span>
+                <span className="stat-label card-title">{label}</span>
             </div>
-            <div className="stat-value">{value}</div>
+            <div className="stat-value card-value">{value}</div>
             <div className="stat-trend">{trend}</div>
         </div>
     );
@@ -131,7 +133,7 @@ export function ActivityRow({ dot, title, meta, time }) {
         <li className="activity-row">
             <span className={`activity-dot dot-${dot}`}></span>
             <div className="activity-body">
-                <div className="activity-title">{title}</div>
+                <div className="activity-title card-label">{title}</div>
                 <div className="activity-meta">{meta}</div>
             </div>
             <div className="activity-time">{time}</div>

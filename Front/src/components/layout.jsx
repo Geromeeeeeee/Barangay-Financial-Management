@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Outlet, NavLink, useNavigate } from "react-router-dom"
 import { useRole } from "../custom_hooks/use_role"
 import axios from "axios"
@@ -7,6 +7,7 @@ import sealLogo from "../assets/barangay-malagasang-logo.jpg"
 import NotificationBell from "../components/notification_bell"
 import UserMenu from "../components/user_menu"
 import '../styles/layout.css'
+import '../styles/container.css'
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost/Capstone/Back/endpoints/";
 
@@ -16,6 +17,15 @@ export default function DashboardLayout() {
 
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
+    const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+    useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    const toggleTheme = () => {
+        setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    };
 
     const confirmLogout = async () => {
         setLoggingOut(true);
@@ -92,10 +102,13 @@ export default function DashboardLayout() {
                 </div>
             </aside>
 
-            <div className="main-wrapper">
+            <div className="main-wrapper parent-container-background">
                 <header className="topnav-header">
                     <div className="topnav-actions">
                         <NotificationBell /> 
+                        <button type="button" onClick={toggleTheme}>
+                            dark
+                        </button> 
                         <div onClick={() => navigate("/Settings")} style={{ cursor: 'pointer' }}>
                             <UserMenu />
                         </div>

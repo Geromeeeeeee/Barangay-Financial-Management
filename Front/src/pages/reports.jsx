@@ -187,9 +187,18 @@ export default function Reports() {
             {!loading && data && reportType === "category" && selectedCategory && (
                 <div className="report-document" ref={reportRef}>
                     <div className="print-header">
-                        <div className="print-header-left"><p>Republic of the Philippines</p><p>Province of Cavite</p><p>City of Imus</p><h2>BARANGAY MALAGASANG II-A</h2><p>Office of the Barangay Treasurer</p></div>
+                        <div className="print-header-left">
+                            <p>Republic of the Philippines</p>
+                            <p>Province of Cavite</p>
+                            <p>City of Imus</p>
+                            <h2>BARANGAY MALAGASANG II-A</h2>
+                            <p>{isSkRole ? "Office of the Sangguniang Kabataan" : "Office of the Barangay Treasurer"}</p>
+                        </div>
                         <img src={sealLogo} alt="Barangay Seal" className="print-logo" />
-                        <div className="print-header-right"><p>Category-wise Expenditure Report</p><p>For {months[month - 1]} {year}</p></div>
+                        <div className="print-header-right">
+                            <p>{isSK ? "SK Monthly Report" : "Category-wise Expenditure Report"}</p>
+                            <p>For {months[month - 1]} {year}</p>
+                        </div>
                     </div>
                     <div className="print-divider" />
                     <h4>{selectedCategory.category_name}</h4>
@@ -197,16 +206,36 @@ export default function Reports() {
                         {selectedCategory.expenditures.map((row) => <tr key={row.id}><td>{row.expenditure_date}</td><td>{row.subcategory_name}</td><td>{row.description}</td><td className="right">{formatPeso(row.amount)}</td></tr>)}
                         <tr className="total-row"><td colSpan="3">TOTAL EXPENDITURES</td><td className="right">{formatPeso(selectedCategory.total_expenditure)}</td></tr>
                     </tbody></table>
-                    <div className="print-footer"><div className="signature-block"><p>Prepared by:</p><div className="signature-line" /><p className="signature-name">Barangay Treasurer</p></div><div className="signature-block"><p>Approved by:</p><div className="signature-line" /><p className="signature-name">Barangay Captain</p></div></div>
+                    <div className="print-footer">
+                        <div className="signature-block">
+                            <p>Prepared by:</p>
+                            <div className="signature-line" />
+                            <p className="signature-name">{isSkRole ? "SK Chairperson" : "Barangay Treasurer"}</p>
+                        </div>
+                        <div className="signature-block">
+                            <p>Approved by:</p>
+                            <div className="signature-line" />
+                            <p className="signature-name">Barangay Captain</p>
+                        </div>
+                    </div>
                 </div>
             )}
             
             {!loading && data && reportType === "financial" && (
                 <div className="report-document" ref={reportRef}>
                     <div className="print-header">
-                        <div className="print-header-left"><p>Republic of the Philippines</p><p>Province of Cavite</p><p>City of Imus</p><h2>BARANGAY MALAGASANG II-A</h2><p>Office of the Barangay Treasurer</p></div>
+                        <div className="print-header-left">
+                            <p>Republic of the Philippines</p>
+                            <p>Province of Cavite</p>
+                            <p>City of Imus</p>
+                            <h2>BARANGAY MALAGASANG II-A</h2>
+                            <p>{isSkRole ? "Office of the Sangguniang Kabataan" : "Office of the Barangay Treasurer"}</p>
+                        </div>
                         <img src={sealLogo} alt="Barangay Seal" className="print-logo" />
-                        <div className="print-header-right"><p>Monthly Financial Report</p><p>For {months[month - 1]} {year}</p></div>
+                        <div className="print-header-right">
+                            <p>{isSkRole ? "SK Financial Report" : "Monthly Financial Report"}</p>
+                            <p>For {months[month - 1]} {year}</p>
+                        </div>
                     </div>
                     <div className="print-divider" />
 
@@ -271,7 +300,18 @@ export default function Reports() {
                         </tbody>
                     </table>
 
-                    <div className="print-footer"><div className="signature-block"><p>Prepared by:</p><div className="signature-line" /><p className="signature-name">Barangay Treasurer</p></div><div className="signature-block"><p>Approved by:</p><div className="signature-line" /><p className="signature-name">Barangay Captain</p></div></div>
+                    <div className="print-footer">
+                        <div className="signature-block">
+                            <p>Prepared by:</p>
+                            <div className="signature-line" />
+                            <p className="signature-name">{isSkRole ? "SK Chairperson" : "Barangay Treasurer"}</p>
+                        </div>
+                        <div className="signature-block">
+                            <p>Approved by:</p>
+                            <div className="signature-line" />
+                            <p className="signature-name">Barangay Captain</p>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

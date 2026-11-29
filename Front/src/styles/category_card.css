@@ -3,15 +3,16 @@
     justify-content: space-between;
     align-items: center;
 }
+.fund-card-title {
+    text-transform: uppercase;
+}
 .fund-label {
     font-size: 0.78rem;
-    color: #64748b;
     font-weight: 500;
 }
 .fund-value {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #0f172a;
     font-variant-numeric: tabular-nums;
 }
 
@@ -46,6 +47,9 @@
 }
 .fund-status {
     text-transform: uppercase;
+}
+.fund-card {
+    background: var(--card-background);
 }
 
 .fund-status-excellent { color: #16a34a; }

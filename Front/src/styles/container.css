@@ -1,0 +1,18 @@
+.dash-card {
+    background: var(--container-background);
+    color: var(--card-label);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.12);
+}
+
+.container-header{
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--container-header);
+    margin: 0;
+}
+
+.parent-container-background{
+    background: var(--parent-container-background);
+}

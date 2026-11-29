@@ -1,0 +1,30 @@
+:root{
+    /*Card information colors*/
+    --card-label: #64748b;
+    --card-info: #0f172a;
+    /*General card color*/
+    --card-background: #ffffff;
+
+    /*Container colors*/
+    --container-background:#fefefe;
+    --container-header:#0f172a; 
+
+    /*Parent container color*/
+    --parent-container-background:#efefef;
+}
+
+[data-theme="dark"]{
+    /*Card information colors*/
+    --card-label: #cdcdcd;
+    --card-info: #dfe6f6;
+    /*General card color*/
+    --card-background: #2B5748;
+
+    /*Container colors*/
+    --container-background:#1B4332;
+    --container-header:#ededed;
+
+    /*Parent container color*/
+    --parent-container-background:#081C15;
+    /*Parent container color*/
+}

@@ -32,7 +32,7 @@ export default function Expenditure() {
     const {filters, months, years, updateFilter, clearFilters, filterParams} = useFilter({setCurrentPage})
     const { expenditures, loading, error, refetch } = useExpenditure(filterParams);
     const {peso, date} = useFormat();
-    const { categories, income, loading: categoriesLoading, error: categoriesError, saveSubcategory, deleteSubcategory } = useBudgetCategories();
+    const { categories, loading: categoriesLoading, error: categoriesError, saveSubcategory, deleteSubcategory } = useBudgetCategories();
     const {isTreasurer, isSK, role, isAdmin} = useRole();
     const isSKChairman = role === 'sk_chairman';
     const canModify = isTreasurer || isSKChairman;
@@ -149,13 +149,6 @@ export default function Expenditure() {
             {allocationError && <div className="expenditure-error">{allocationError}</div>}
             {!categoriesLoading && categories.length > 0 && (
                 <div className="expenditure-category-manager">
-                    <p className="expenditure-allocation-summary">
-                        {isSK ? (
-                            <>Allocated SK Budget: {peso(displayedCategories.reduce((total, category) => total + Number(category.allocated_amount || 0), 0))}</>
-                        ) : (
-                            <>Total annual income: {peso(income?.total_annual_income || 0)} · Allocated: {peso(categories.reduce((total, category) => total + Number(category.allocated_amount || 0), 0))}</>
-                        )}
-                    </p>
                     <div className="expenditure-categories">
                     {categoriesWithMonthlyAllocations.map((category) => (
                         <section className="expenditure-category" key={category.id}>

@@ -1,6 +1,9 @@
 import eyeCloseIcon from "../assets/eye_close.svg";
 import eyeOpenIcon from "../assets/eye_open.svg";
 import "../styles/status.css";
+import "../styles/category_card.css"
+import "../styles/container.css"
+import "../styles/card.css"
 
 export default function BudgetBalances({
     loading, 
@@ -19,7 +22,7 @@ export default function BudgetBalances({
     return(
         <section className="dash-card">
             <div className="dash-card-head">
-                <h2>Budget Balances</h2>
+                <h2 className="container-header">Budget Balances</h2>
                 <img 
                     src={allHidden ? eyeCloseIcon : eyeOpenIcon} 
                     alt="Toggle All" 
@@ -42,36 +45,37 @@ export default function BudgetBalances({
                         const isCardHidden = hiddenCategories[category.id] === true;
 
                         return (
-                            <div key={category.id} className="fund-card">
+                            <div key={category.id} className="fund-card card">
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px dashed #cbd5e1', paddingBottom: '8px' }}>
-                                    <div className="fund-card-title" style={{ margin: 0, padding: 0, border: 'none' }}>
+                                    <div className="fund-card-title card-title" style={{ margin: 0, padding: 0, border: 'none' }}>
                                         {category.name}
                                     </div>
                                     <img 
                                         src={isCardHidden ? eyeCloseIcon : eyeOpenIcon} 
                                         alt="Toggle" 
                                         style={{ cursor: 'pointer', width: '18px', height: '18px', opacity: 0.7 }} 
+                                        className="card-title"
                                         onClick={() => toggleCategory(category.id)}
                                     />
                                 </div>
 
                                 <div className="fund-card-numbers">
                                     <div className="fund-number-row">
-                                        <span className="fund-label">Balance</span>
+                                        <span className="fund-label card-label">Balance</span>
                                         <span 
-                                            className={balance < 0 ? 'error' : ''}
+                                            className={`fund-value card-value ${balance < 0 ? 'error' : ''}`}
                                             onClick={balance < 0 ? () => onOpenDeficitModal(category) : undefined}
                                         >
                                             {isCardHidden ? "***" : formatPeso(balance)}
                                         </span>
                                     </div>
                                     <div className="fund-number-row">
-                                        <span className="fund-label">Allocated</span>
-                                        <span className="fund-value">{isCardHidden ? "***" : formatPeso(allocated)}</span>
+                                        <span className="fund-label card-label">Allocated</span>
+                                        <span className="fund-value card-value">{isCardHidden ? "***" : formatPeso(allocated)}</span>
                                     </div>
                                     <div className="fund-number-row">
-                                        <span className="fund-label">Spent</span>
-                                        <span className="fund-value">{isCardHidden ? "***" : formatPeso(spent)}</span>
+                                        <span className="fund-label card-label">Spent</span>
+                                        <span className="fund-value card-value">{isCardHidden ? "***" : formatPeso(spent)}</span>
                                     </div>
                                 </div>
                                 <div className="fund-card-footer">
@@ -79,7 +83,7 @@ export default function BudgetBalances({
                                         <div className="fund-progress-bar" style={{ width: `${percentage}%` }}></div>
                                     </div>
                                     <div className="fund-footer-text">
-                                        <span>{percentage.toFixed(1)}% utilized</span>
+                                        <span className="card-label">{percentage.toFixed(1)}% utilized</span>
                                         <span className={`fund-status ${
                                         status === "Critical" ? "error" : 
                                         status === "Excellent" ? "success" : 

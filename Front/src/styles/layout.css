@@ -29,7 +29,7 @@
     position: relative;
     height: 100vh;
     width: 72px;
-    background: rgba(255, 255, 255, 0.75);
+    background: var(--container-background);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-right: 1px solid rgba(255, 255, 255, 0.4);

@@ -1,0 +1,24 @@
+.card{
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 12px -5px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--card-background);
+}
+
+.card-title{
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--card-label);
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.4);
+    letter-spacing: 0.5px;
+}
+
+.card-label{
+    color: var(--card-label);
+}
+
+.card-value{
+    color: var(--card-info);
+}

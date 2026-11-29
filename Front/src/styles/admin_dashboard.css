@@ -133,13 +133,6 @@
 .stat-red    .stat-icon { background: #fef2f2; color: #dc2626; }
 .stat-purple .stat-icon { background: #f5f3ff; color: #7c3aed; }
 
-.stat-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #64748b;
-    letter-spacing: 0.2px;
-}
-
 .stat-value {
     font-size: 1.5rem;
     font-weight: 700;
@@ -165,26 +158,11 @@
     .dash-columns { grid-template-columns: 1fr; }
 }
 
-.dash-card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 22px 24px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.12);
-}
-
 .dash-card-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
-}
-
-.dash-card-head h2 {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0;
 }
 
 .dash-link {
@@ -235,7 +213,6 @@
 .activity-title {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #1e293b;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -344,16 +321,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 16px;
-}
-
-.fund-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 16px;
-    box-shadow: 0 4px 12px -5px rgba(15, 23, 42, 0.05);
-    display: flex;
-    flex-direction: column;
 }
 
 .fund-card-title {
