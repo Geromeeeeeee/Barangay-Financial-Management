@@ -16,7 +16,7 @@
 .reports-header h1 {
     margin: 0 0 4px;
     font-size: 1.6rem;
-    color: #0f172a;
+    color: var(--container-header);
     white-space: nowrap;
 }
 

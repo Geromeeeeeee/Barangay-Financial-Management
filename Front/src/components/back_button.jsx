@@ -20,7 +20,7 @@ export default function BackButton({ fallbackPath = "/Dashboard" }) {
                 gap: "8px",
                 background: "none",
                 border: "none",
-                color: "#64748b",
+                color: "var(--container-header)",
                 fontSize: "0.9rem",
                 fontWeight: "600",
                 cursor: "pointer",

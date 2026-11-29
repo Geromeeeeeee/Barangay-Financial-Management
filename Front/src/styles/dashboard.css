@@ -438,7 +438,7 @@
 .settings-header h1 {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--container-header);
     margin: 0 0 8px;
     letter-spacing: -0.5px;
 }

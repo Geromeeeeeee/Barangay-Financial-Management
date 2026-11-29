@@ -6,7 +6,7 @@
 .expenditure-page h1 { 
     font-size: 1.75rem; 
     font-weight: 700; 
-    color: #0f172a; 
+    color: var(--container-header); 
     margin: 0 0 4px; 
     letter-spacing: -0.5px; 
 }
