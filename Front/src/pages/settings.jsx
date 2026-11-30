@@ -3,7 +3,7 @@ import axios from "axios";
 import { useRole } from "../custom_hooks/use_role";
 import { useToast } from "../context/toast_context";
 import BackButton from "../components/back_button";
-import "../styles/dashboard.css";
+import '../styles/settings.css'
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost/Capstone/Back/endpoints/";
 const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost/Capstone/Back/";

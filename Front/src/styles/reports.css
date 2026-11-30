@@ -36,12 +36,12 @@
 .report-actions select,
 .report-actions input {
     padding: 8px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--container-background);
     border-radius: 8px;
     font-family: inherit;
     font-size: 0.85rem;
-    color: #1e293b;
-    background-color: #ffffff;
+    color: var(--card-label);
+    background-color: var(--card-background);
     outline: none;
     transition: border-color 0.15s ease;
 }

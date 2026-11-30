@@ -423,131 +423,6 @@
     transform: translateX(-3px);
 }
 
-.settings-page {
-    max-width: 1100px;
-    margin: 0 auto;
-    font-family: 'Inter', sans-serif;
-    padding-top: 10px;
-}
-
-.settings-header {
-    margin-bottom: 30px;
-    display: block;
-}
-
-.settings-header h1 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--container-header);
-    margin: 0 0 8px;
-    letter-spacing: -0.5px;
-}
-
-.settings-header p {
-    color: #64748b;
-    font-size: 0.95rem;
-    margin: 0;
-}
-
-.settings-layout {
-    display: flex;
-    gap: 40px;
-    align-items: flex-start;
-    width: 100%;
-}
-
-.settings-sidebar {
-    width: 220px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1);
-}
-
-.settings-sidebar-title {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #475569;
-    margin-bottom: 12px;
-    padding-left: 12px;
-}
-
-.settings-nav-btn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    background: transparent;
-    border: none;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #64748b;
-    cursor: pointer;
-    text-align: left;
-    transition: all 0.2s;
-}
-
-.settings-nav-btn:hover {
-    background: rgba(241, 245, 249, 0.3);
-    color: #0f172a;
-}
-
-.settings-nav-btn.active {
-    background: rgba(239, 246, 255, 0.5);
-    color: #1d4ed8;
-    font-weight: 700;
-}
-
-.settings-content {
-    flex: 1;
-    max-width: 700px;
-}
-
-.settings-panel {
-    background: rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    border-radius: 16px;
-    box-shadow:
-        0 8px 32px rgba(15, 23, 42, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    overflow: hidden;
-}
-
-.settings-panel-header {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 32px;
-    border-bottom: 1px solid rgba(226, 232, 240, 0.4);
-    background: rgba(248, 250, 252, 0.2);
-}
-
-.settings-panel-title h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 4px;
-}
-
-.settings-panel-title p {
-    font-size: 0.88rem;
-    color: #64748b;
-    margin: 0;
-}
-
 .avatar-wrapper {
     position: relative;
 }
@@ -597,47 +472,6 @@
 .avatar-edit-btn:hover {
     background: #f1f5f9;
     color: #0f172a;
-}
-
-.settings-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    padding: 32px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.form-group.full-width {
-    grid-column: 1 / -1;
-}
-
-.form-group label {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #334155;
-}
-
-.form-group input {
-    padding: 10px 14px;
-    border: 1px solid rgba(203, 213, 225, 0.6);
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 0.92rem;
-    color: #0f172a;
-    background: rgba(255, 255, 255, 0.5);
-    transition: all 0.2s;
-}
-
-.form-group input:focus {
-    border-color: #2563eb;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    outline: none;
 }
 
 .form-footer {
@@ -719,13 +553,6 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
-
-@media (max-width: 768px) {
-    .settings-layout { flex-direction: column; }
-    .settings-sidebar { width: 100%; }
-    .settings-form-grid { grid-template-columns: 1fr; }
-}
-
 .top-split-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -859,30 +686,4 @@
 
 .recent-revenue-list::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
-}
-
-.settings-select {
-    padding: 10px 14px;
-    border: 1px solid rgba(203, 213, 225, 0.6);
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 0.92rem;
-    color: #0f172a;
-    background: rgba(255, 255, 255, 0.5);
-    transition: all 0.2s;
-    cursor: pointer;
-    width: 100%;
-    outline: none;
-}
-
-.settings-select:focus {
-    border-color: #2563eb;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.settings-help-text {
-    font-size: 0.75rem;
-    color: #64748b;
-    margin-top: 4px;
 }
