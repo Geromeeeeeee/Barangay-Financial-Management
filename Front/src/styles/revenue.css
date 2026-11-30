@@ -67,7 +67,7 @@
 
 .revenue-empty p {
     font-size: 0.9rem;
-    color: #475569;
+    color: var(--card-label);
     margin: 0;
 }
 

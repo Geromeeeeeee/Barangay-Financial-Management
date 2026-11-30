@@ -74,7 +74,7 @@
 
 .expenditure-empty p { 
     font-size: .9rem; 
-    color: #475569; 
+    color: var(--card-label); 
     margin: 0; 
 }
 
