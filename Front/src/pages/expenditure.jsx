@@ -243,7 +243,7 @@ export default function Expenditure() {
                             {displayedRecords.map((expenditure) => (
                                 <tr key={expenditure.id}>
                                     <td className="muted">{date(expenditure.created_at)}</td>
-                                    <td style={{ fontWeight: '500', color: '#1e293b' }}>{expenditure.description}</td>
+                                    <td style={{ fontWeight: '500'}}>{expenditure.description}</td>
                                     <td>
                                         {expenditure.subcategory_name || expenditure.category_name || expenditure.fund_allocation ? (
                                             <span className="role-badge role-staff">
@@ -266,7 +266,7 @@ export default function Expenditure() {
                                             <span className="muted">—</span>
                                         )}
                                     </td>
-                                    <td className="right amount" style={{ color: '#dc2626', fontWeight: '600' }}>{peso(expenditure.amount)}</td>
+                                    <td className="right amount" style={{ fontWeight: '600' }}>{peso(expenditure.amount)}</td>
                                         <td className="right">
                                             {(expenditure.status === 'pending' && isAdmin) ? (
                                                 <button 

@@ -1,4 +1,5 @@
 import '../styles/revenue.css'
+import '../styles/button.css'
 export default function Filter ({filters, updateFilter, months, years, clearFilters}) {
     return(
         <div className="records-filters">
@@ -19,7 +20,7 @@ export default function Filter ({filters, updateFilter, months, years, clearFilt
                 <option value="all">All</option>
             </select>
         </label>
-        <button type="button" className="filter-clear" onClick={clearFilters}>Reset</button>
+        <button type="button" className="filter-clear button-neutral" onClick={clearFilters}>Reset</button>
         </div>
     )
 }

@@ -54,8 +54,7 @@
 }
 
 .revenue-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    background: var(--container-background);
     border-radius: 14px;
     padding: 22px 24px;
     box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.12);
@@ -89,7 +88,7 @@
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: #64748b;
+    color: var(--card-label);
     border-bottom: 1px solid #e2e8f0;
     font-weight: 700;
 }
@@ -97,7 +96,7 @@
 .revenue-table td {
     padding: 14px 8px;
     border-bottom: 1px solid #f1f5f9;
-    color: #1e293b;
+    color: var(--card-info);
 }
 
 .revenue-table tr:last-child td {
@@ -139,7 +138,6 @@
     gap: 10px;
     margin-bottom: 20px;
     padding-bottom: 18px;
-    border-bottom: 1px solid #f1f5f9;
 }
 
 .records-filters label {
@@ -150,7 +148,7 @@
 }
 
 .records-filters label span {
-    color: #64748b;
+    color: var(--card-label);
     font-size: .72rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -160,10 +158,9 @@
 .records-filters select {
     min-height: 38px;
     padding: 7px 10px;
-    border: 1px solid #cbd5e1;
     border-radius: 8px;
-    color: #1e293b;
-    background: #fff;
+    color: var(--card-label);
+    background: var(--card-background);
     font: inherit;
     font-size: .82rem;
 }
@@ -171,12 +168,7 @@
 .filter-clear {
     min-height: 38px;
     padding: 7px 12px;
-    border: 1px solid #cbd5e1;
     border-radius: 8px;
-    color: #475569;
-    background: #f8fafc;
-    cursor: pointer;
-    font: inherit;
     font-size: .82rem;
 }
 
@@ -385,14 +377,6 @@
     cursor: not-allowed;
     transform: none;
     filter: none;
-}
-
-.pagination{
-    margin-top: 2.5%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2.5%;
 }
 .revenue-form input[type="number"]::-webkit-inner-spin-button,
 .revenue-form input[type="number"]::-webkit-outer-spin-button {

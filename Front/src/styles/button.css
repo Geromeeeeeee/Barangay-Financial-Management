@@ -1,0 +1,9 @@
+.button-neutral{
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--button-neutral);
+    cursor: pointer;
+    font: inherit;
+    border: 1px solid var(--card-label);
+    color: var(--card-label);
+}

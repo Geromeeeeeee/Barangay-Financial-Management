@@ -1,4 +1,7 @@
 :root{
+    /*General font colors*/
+    --text-color:#0f172ad0;
+
     /*Card information colors*/
     --card-label: #64748b;
     --card-info: #0f172a;
@@ -11,9 +14,18 @@
 
     /*Parent container color*/
     --parent-container-background:#efefef;
+
+    /*Buttons*/
+    --button-neutral:#f8fafc;
+    --button-add:#2563eb;
+    --button-red:#dc2626;
+    --button-green:#16a34a;
 }
 
 [data-theme="dark"]{
+    /*General font colors*/
+    --text-color:#cad8f8d0;
+
     /*Card information colors*/
     --card-label: #cdcdcd;
     --card-info: #dfe6f6;
@@ -26,5 +38,10 @@
 
     /*Parent container color*/
     --parent-container-background:#081C15;
-    /*Parent container color*/
+    
+    /*Buttons*/
+    --button-neutral: #346655;
+    --button-add: #3b82f6; 
+    --button-red: #ef4444; 
+    --button-green: #22c55e;
 }

@@ -105,9 +105,9 @@
     text-transform: uppercase;
 }
 
-.role-staff     { background: #dbeafe; color: #1e40af; }
-.role-treasurer { background: #fef3c7; color: #b45309; }
-.role-admin     { background: #fee2e2; color: #b91c1c; }
+.role-staff     {color: #1e40af; }
+.role-treasurer {color: #b45309; }
+.role-admin     {color: #b91c1c; }
 
 .action-cell { display: flex; gap: 8px; }
 
@@ -300,13 +300,13 @@
     display: inline-block;
     margin-left: 8px;
     padding: 4px 10px;
-    background: #eff6ff;
+    background: var(--card-background);
     color: #2563eb;
     border-radius: 6px;
     font-size: 0.75rem;
     font-weight: 600;
     text-decoration: none;
-    border: 1px solid #bfdbfe;
+    border: 1px solid var(--container-background);
     cursor: pointer;
     transition: background 0.2s;
 }

@@ -101,10 +101,10 @@ export default function Revenue () {
                             {displayedRecords.map((r) => (
                                 <tr key={r.id}>
                                     <td className="muted">{date(r.receipt_date || r.created_at)}</td>
-                                    <td style={{ fontWeight: '500', color: '#1e293b' }}>
+                                    <td style={{ fontWeight: '500'}}>
                                         {r.record_type === 'monthly_receipt' ? (
                                             <>
-                                                {r.source} <span style={{ color: '#64748b', fontSize: '0.8rem', fontWeight: '400' }}>(Monthly receipt)</span>
+                                                {r.source} <span style={{ fontSize: '0.8rem', fontWeight: '400' }}>(Monthly receipt)</span>
                                             </>
                                         ) : r.source}
                                     </td>
@@ -121,7 +121,7 @@ export default function Revenue () {
                                             <span className="muted">—</span>
                                         )}
                                     </td>
-                                    <td className="right amount" style={{ color: '#0f172a', fontWeight: '600' }}>{peso(r.amount)}</td>
+                                    <td className="right amount" style={{ fontWeight: '600' }}>{peso(r.amount)}</td>
                                     {isAdmin && (
                                         <td className="right">
                                             {r.status === 'pending' ? (

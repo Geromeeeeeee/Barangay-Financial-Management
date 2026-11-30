@@ -9,6 +9,7 @@
 .fund-label {
     font-size: 0.78rem;
     font-weight: 500;
+    color: var(--card-label)
 }
 .fund-value {
     font-size: 0.85rem;

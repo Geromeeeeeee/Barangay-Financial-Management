@@ -1,4 +1,5 @@
-import '../styles/revenue.css'
+import '../styles/button.css'
+import '../styles/pagination.css'
 
 export default function Pagination ({setCurrentPage, currentPage, totalPages}) {
     return(
@@ -7,7 +8,7 @@ export default function Pagination ({setCurrentPage, currentPage, totalPages}) {
                 type="button"
                 onClick={() => setCurrentPage(page => page - 1)}
                 disabled={currentPage === 1}
-                className='filter-clear'
+                className='filter-clear button-neutral'
             >
                 Previous
             </button>
@@ -20,7 +21,7 @@ export default function Pagination ({setCurrentPage, currentPage, totalPages}) {
                 type="button"
                 onClick={() => setCurrentPage(page => page + 1)}
                 disabled={currentPage >= totalPages}
-                className='filter-clear'
+                className='filter-clear button-neutral'
             >
                 Next
             </button>
