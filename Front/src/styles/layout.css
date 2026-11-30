@@ -66,7 +66,7 @@
 .sidebar-brand-text {
     font-size: 1rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--container-header);
     letter-spacing: -0.5px;
     white-space: nowrap;
     opacity: 0;
@@ -105,7 +105,7 @@
     height: 48px;
     margin: 0 12px;
     padding: 0 12px;
-    color: #475569;
+    color: var(--card-label);
     text-decoration: none;
     border-radius: 10px;
     transition: all 0.3s ease;
@@ -119,7 +119,7 @@
 }
 
 .nav-item.active {
-    background: #eff6ff;
+    background: var(--hover-color);
     color: #1d4ed8;
 }
 
@@ -215,7 +215,7 @@
 }
 
 .logout-modal {
-    background: #ffffff;
+    background: var(--card-background);
     border-radius: 16px;
     padding: 28px 26px;
     max-width: 380px;
@@ -248,13 +248,13 @@
 .logout-modal h3 {
     font-size: 1.15rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--card-label);
     margin: 0 0 6px;
 }
 
 .logout-modal p {
     font-size: 0.88rem;
-    color: #64748b;
+    color: var(--card-info);
     line-height: 1.5;
     margin: 0 0 22px;
 }

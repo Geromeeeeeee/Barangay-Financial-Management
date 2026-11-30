@@ -28,7 +28,7 @@ export default function RecentActivityModal({ isOpen, onClose, activityType, sel
             <div className="logout-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '650px', padding: '32px' }}>
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #e2e8f0', paddingBottom: '16px' }}>
-                    <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#0f172a', margin: 0 }}>
+                    <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--card-label)', margin: 0 }}>
                         All {isAllocation ? "Recent SK Funding" : isRevenue ? "Recent Revenue" : "Recent Expenditures"}
                     </h2>
                     

@@ -20,6 +20,9 @@
     --button-add:#2563eb;
     --button-red:#dc2626;
     --button-green:#16a34a;
+
+    /*Hovers and Actives*/
+    --hover-color:#eff6ff;
 }
 
 [data-theme="dark"]{
@@ -44,4 +47,7 @@
     --button-add: #3b82f6; 
     --button-red: #ef4444; 
     --button-green: #22c55e;
+
+    /*Hovers and Actives*/
+    --hover-color:rgba(255, 255, 255, 0.08);
 }
