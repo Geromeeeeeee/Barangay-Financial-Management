@@ -38,11 +38,11 @@ export default function Revenue () {
           )
         : revenues;
 
-    const {totalPages, displayedRecords} = usePagination({
-        currentPage, 
-        filters, 
+    const { totalPages, displayedRecords, displayedTotal } = usePagination({
+        currentPage,
+        filters,
         records: skFilteredRevenues
-    })
+    });
 
     const handleCloseModal = (open) => {
         setIsModalOpen(open)
@@ -168,6 +168,17 @@ export default function Revenue () {
                                 </tr>
                             ))}
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colSpan={4} className="right" style={{ fontWeight: '700' }}>
+                                    Page Total ({displayedRecords.length} shown)
+                                </td>
+                                <td className="right amount" style={{ fontWeight: '700' }}>
+                                    {peso(displayedTotal)}
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                     <Pagination setCurrentPage={setCurrentPage} currentPage={currentPage} totalPages={totalPages}/>
                     </>

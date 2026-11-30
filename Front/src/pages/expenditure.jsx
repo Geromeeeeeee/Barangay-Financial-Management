@@ -59,7 +59,11 @@ export default function Expenditure() {
           )
         : expenditures;
 
-    const {totalPages, displayedRecords} = usePagination({currentPage, filters, records: skFilteredExpenditures})
+    const { totalPages, displayedRecords, displayedTotal } = usePagination({
+        currentPage,
+        filters,
+        records: skFilteredExpenditures
+    });
     
     const activeMonth = filters?.month ? Number(filters.month) : new Date().getMonth() + 1;
     const activeYear = filters?.year ? Number(filters.year) : new Date().getFullYear();
@@ -286,6 +290,17 @@ export default function Expenditure() {
                                 </tr>
                             ))}
                         </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colSpan={4} className="right" style={{ fontWeight: '700' }}>
+                                    Page Total ({displayedRecords.length} shown)
+                                </td>
+                                <td className="right amount" style={{ fontWeight: '700' }}>
+                                    {peso(displayedTotal)}
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
                     </table>
                     <Pagination setCurrentPage={setCurrentPage} currentPage={currentPage} totalPages={totalPages}/>
                     </>
