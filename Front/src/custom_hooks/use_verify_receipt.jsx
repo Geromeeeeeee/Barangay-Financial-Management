@@ -1,51 +1,161 @@
-import { useCallback, useEffect } from "react"
-import { scanReceiptImage } from "./use_Scanner"
+import { useCallback, useEffect, useRef, useState } from "react";
+import { scanReceiptImage } from "./use_Scanner";
 
-export default function useVerifyReceipt ({ setOcrStatus, setIsScanning, setReceiptFile, amount, receiptFile }) {
+export default function useVerifyReceipt({
+    setOcrStatus,
+    setIsScanning,
+    setReceiptFile,
+    setAmount,
+    amount,
+    receiptFile
+}) {
+    const [scanResult, setScanResult] = useState(null);
+    const scanId = useRef(0);
 
-const verifyReceiptWithAmount = useCallback(async (file, currentAmountValue) => {
-    if (!file) return
-    setOcrStatus('idle')
+    const handleReceiptChange = useCallback(async (file) => {
+        const currentScanId = ++scanId.current;
 
-    const enteredAmount = parseFloat(currentAmountValue)
-    if (!enteredAmount || !file.type.startsWith('image/')) return
+        setReceiptFile(file || null);
+        setAmount("");
+        setScanResult(null);
+        setOcrStatus("idle");
+        setIsScanning(false);
 
-    try {
-        setIsScanning(true)
-        const { extractedNumbers, likelyTotal } = await scanReceiptImage(file)
+        if (!file) return;
 
-        if ((!extractedNumbers || extractedNumbers.length === 0) && likelyTotal === null) {
-            setOcrStatus('unreadable')
-        } else {
-            const matchFound = (likelyTotal === enteredAmount) || extractedNumbers.includes(enteredAmount)
+        const isImage =
+            file.type.startsWith("image/") ||
+            (!file.type && /\.(jpg|jpeg|png)$/i.test(file.name));
 
-            if (matchFound) {
-                setOcrStatus('matched')
-            } else {
-                setOcrStatus('mismatch')
+        if (!isImage) {
+            setScanResult({
+                file,
+                detectedAmount: null,
+                reason: "unsupported"
+            });
+
+            setOcrStatus("unreadable");
+            return;
+        }
+
+        try {
+            setIsScanning(true);
+
+            const {
+                likelyTotal,
+                ambiguous
+            } = await scanReceiptImage(file);
+
+            if (currentScanId !== scanId.current) return;
+
+            const numericAmount = Number(likelyTotal);
+
+            if (
+                likelyTotal === null ||
+                likelyTotal === undefined ||
+                !Number.isFinite(numericAmount) ||
+                numericAmount <= 0
+            ) {
+                setScanResult({
+                    file,
+                    detectedAmount: null,
+                    reason: ambiguous
+                        ? "ambiguous"
+                        : "unreadable"
+                });
+
+                setOcrStatus("unreadable");
+                return;
+            }
+
+            const rawAmount = numericAmount.toFixed(2);
+
+            setScanResult({
+                file,
+                detectedAmount: Number(rawAmount),
+                reason: null
+            });
+
+            setAmount(rawAmount);
+            setOcrStatus("matched");
+
+        } catch (error) {
+            if (currentScanId !== scanId.current) return;
+
+            console.error("OCR Error:", error);
+
+            setScanResult({
+                file,
+                detectedAmount: null,
+                reason: "unreadable"
+            });
+
+            setOcrStatus("unreadable");
+
+        } finally {
+            if (currentScanId === scanId.current) {
+                setIsScanning(false);
             }
         }
-    } catch (error) {
-        console.error("OCR Error:", error)
-        setOcrStatus('unreadable')
-    } finally {
-        setIsScanning(false)
-    }
-}, [setOcrStatus, setIsScanning])
 
-const handleReceiptChange = async (file) => {
-    setReceiptFile(file)
-    await verifyReceiptWithAmount(file, amount)
-}
+    }, [
+        setReceiptFile,
+        setAmount,
+        setOcrStatus,
+        setIsScanning
+    ]);
 
-useEffect(() => {
-    if (receiptFile && amount) {
-        const timer = setTimeout(() => {
-            verifyReceiptWithAmount(receiptFile, amount)
-        }, 500)
-        return () => clearTimeout(timer)
-    }
-}, [amount, receiptFile, verifyReceiptWithAmount])
+    useEffect(() => {
+        if (!receiptFile) {
+            setOcrStatus("idle");
+            return;
+        }
 
-return { handleReceiptChange }
+        if (
+            !scanResult ||
+            scanResult.file !== receiptFile
+        ) {
+            return;
+        }
+
+        if (scanResult.detectedAmount === null) {
+            setOcrStatus("unreadable");
+            return;
+        }
+
+        const numericAmount = Number(amount);
+
+        const isMatched =
+            String(amount).trim() !== "" &&
+            Number.isFinite(numericAmount) &&
+            Math.round(numericAmount * 100) ===
+            Math.round(scanResult.detectedAmount * 100);
+
+        setOcrStatus(
+            isMatched ? "matched" : "mismatch"
+        );
+
+    }, [
+        amount,
+        receiptFile,
+        scanResult,
+        setOcrStatus
+    ]);
+
+    useEffect(() => {
+        return () => {
+            scanId.current += 1;
+        };
+    }, []);
+
+    const currentResult =
+        scanResult?.file === receiptFile
+            ? scanResult
+            : null;
+
+    return {
+        handleReceiptChange,
+        detectedAmount: currentResult?.detectedAmount ?? null,
+        scanReason: currentResult?.reason ?? null
+    };
 }

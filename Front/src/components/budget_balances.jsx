@@ -1,101 +1,246 @@
-import eyeCloseIcon from "../assets/eye_close.svg";
-import eyeOpenIcon from "../assets/eye_open.svg";
+import { useState } from "react";
+import { Eye, EyeOff, ChevronDown } from "lucide-react";
 import "../styles/status.css";
-import "../styles/category_card.css"
-import "../styles/container.css"
-import "../styles/card.css"
+import "../styles/category_card.css";
+import "../styles/container.css";
+import "../styles/card.css";
+import "../styles/budget_balances.css";
 
 export default function BudgetBalances({
-    loading, 
-    stats, 
-    getCategoryStatus, 
-    hiddenCategories, 
-    toggleCategory, 
+    loading,
+    stats,
+    hiddenCategories,
+    toggleCategory,
     toggleAll,
     formatPeso,
     onOpenDeficitModal
 }) {
+    const [expandedCategories, setExpandedCategories] = useState({});
 
-    const allHidden = stats.categoryBalances.length > 0 && 
-                      stats.categoryBalances.every(c => hiddenCategories[c.id]);
+    const categories = stats?.categoryBalances ?? [];
 
-    return(
-        <section className="dash-card">
+    const allHidden =
+        categories.length > 0 &&
+        categories.every(category => hiddenCategories[category.id]);
+
+    const toggleBreakdown = (id) => {
+        setExpandedCategories(prev => ({
+            ...prev,
+            [id]: !prev[id]
+        }));
+    };
+
+    return (
+        <section className="dash-card budget-balances-section">
             <div className="dash-card-head">
-                <h2 className="container-header">Budget Balances</h2>
-                <img 
-                    src={allHidden ? eyeCloseIcon : eyeOpenIcon} 
-                    alt="Toggle All" 
-                    style={{ cursor: 'pointer', width: '20px', height: '20px' }} 
+                <h2 className="container-header">
+                    Budget Balances
+                </h2>
+
+                <button
+                    type="button"
+                    className="budget-visibility-btn"
                     onClick={toggleAll}
-                />
+                    title={allHidden ? "Show all balances" : "Hide all balances"}
+                    aria-label={allHidden ? "Show all balances" : "Hide all balances"}
+                >
+                    {allHidden ? (
+                        <EyeOff size={20} />
+                    ) : (
+                        <Eye size={20} />
+                    )}
+                </button>
             </div>
 
-            {loading && <p className="muted">Loading…</p>}
-            {!loading && stats.categoryBalances.length === 0 && <p className="muted">No data yet.</p>}
+            {loading && (
+                <p className="muted">Loading…</p>
+            )}
 
-            {!loading && stats.categoryBalances.length > 0 && (
-                <div className="fund-grid">
-                    {stats.categoryBalances.map((category) => {
-                        const allocated = Number(category.allocated_amount || 0);
-                        const spent = Number(category.spent_amount || 0);
-                        const balance =(Number(category.balance || 0));
-                        const percentage = allocated > 0 ? Math.min((spent / allocated) * 100, 100) : 0;
-                        const status = getCategoryStatus(percentage);
-                        const isCardHidden = hiddenCategories[category.id] === true;
+            {!loading && categories.length === 0 && (
+                <p className="muted">No data yet.</p>
+            )}
+
+            {!loading && categories.length > 0 && (
+                <div className="budget-category-grid">
+                    {categories.map(category => {
+                        const allocated = Number(
+                            category.allocated_amount || 0
+                        );
+
+                        const spent = Number(
+                            category.spent_amount || 0
+                        );
+
+                        const balance = Number(
+                            category.balance || 0
+                        );
+
+                        const percentage =
+                            allocated > 0
+                                ? (spent / allocated) * 100
+                                : 0;
+
+                        const barPercentage = Math.max(
+                            0,
+                            Math.min(percentage, 100)
+                        );
+
+                        const remainingPercentage = Math.max(
+                            0,
+                            Math.min(100 - percentage, 100)
+                        );
+
+                        const isCardHidden =
+                            hiddenCategories[category.id] === true;
+
+                        const isExpanded =
+                            expandedCategories[category.id] === true;
+
+                        const hasDeficit = balance < 0;
 
                         return (
-                            <div key={category.id} className="fund-card card">
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px dashed #cbd5e1', paddingBottom: '8px' }}>
-                                    <div className="fund-card-title card-title" style={{ margin: 0, padding: 0, border: 'none' }}>
+                            <div
+                                key={category.id}
+                                className="budget-category-card"
+                            >
+                                <div className="budget-card-header">
+                                    <h3 className="budget-category-name">
                                         {category.name}
-                                    </div>
-                                    <img 
-                                        src={isCardHidden ? eyeCloseIcon : eyeOpenIcon} 
-                                        alt="Toggle" 
-                                        style={{ cursor: 'pointer', width: '18px', height: '18px', opacity: 0.7 }} 
-                                        className="card-title"
+                                    </h3>
+
+                                    <button
+                                        type="button"
+                                        className="budget-visibility-btn"
                                         onClick={() => toggleCategory(category.id)}
-                                    />
+                                        title={
+                                            isCardHidden
+                                                ? "Show balance"
+                                                : "Hide balance"
+                                        }
+                                        aria-label={
+                                            `${isCardHidden ? "Show" : "Hide"} ${category.name} balance`
+                                        }
+                                    >
+                                        {isCardHidden ? (
+                                            <EyeOff size={18} />
+                                        ) : (
+                                            <Eye size={18} />
+                                        )}
+                                    </button>
                                 </div>
 
-                                <div className="fund-card-numbers">
-                                    <div className="fund-number-row">
-                                        <span className="fund-label card-label">Balance</span>
-                                        <span 
-                                            className={`fund-value card-value ${balance < 0 ? 'error' : ''}`}
-                                            onClick={balance < 0 ? () => onOpenDeficitModal(category) : undefined}
+                                <div className="budget-chart">
+                                    <div className="budget-chart-labels">
+                                        {isCardHidden ? (
+                                            <span>Amounts hidden</span>
+                                        ) : allocated <= 0 ? (
+                                            <span>No allocation</span>
+                                        ) : (
+                                            <>
+                                                <span className="budget-utilized-label">
+                                                    {percentage.toFixed(1)}% utilized
+                                                </span>
+
+                                                <span>
+                                                    {remainingPercentage.toFixed(1)}% remaining
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    <div
+                                        className="budget-chart-track"
+                                        aria-hidden="true"
+                                    >
+                                        {!isCardHidden && allocated > 0 && (
+                                            <div
+                                                className={`budget-chart-fill ${
+                                                    hasDeficit
+                                                        ? "budget-chart-deficit"
+                                                        : ""
+                                                }`}
+                                                style={{
+                                                    width: `${barPercentage}%`
+                                                }}
+                                            />
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="budget-balance-summary">
+                                    <span className="budget-balance-label">
+                                        Available balance
+                                    </span>
+
+                                    {hasDeficit && !isCardHidden ? (
+                                        <button
+                                            type="button"
+                                            className="budget-balance-value budget-deficit-value"
+                                            onClick={() =>
+                                                onOpenDeficitModal(category)
+                                            }
                                         >
-                                            {isCardHidden ? "***" : formatPeso(balance)}
-                                        </span>
-                                    </div>
-                                    <div className="fund-number-row">
-                                        <span className="fund-label card-label">Allocated</span>
-                                        <span className="fund-value card-value">{isCardHidden ? "***" : formatPeso(allocated)}</span>
-                                    </div>
-                                    <div className="fund-number-row">
-                                        <span className="fund-label card-label">Spent</span>
-                                        <span className="fund-value card-value">{isCardHidden ? "***" : formatPeso(spent)}</span>
-                                    </div>
+                                            {formatPeso(balance)}
+                                        </button>
+                                    ) : (
+                                        <strong className="budget-balance-value">
+                                            {isCardHidden
+                                                ? "***"
+                                                : formatPeso(balance)}
+                                        </strong>
+                                    )}
                                 </div>
-                                <div className="fund-card-footer">
-                                    <div className="fund-progress-wrap">
-                                        <div className="fund-progress-bar" style={{ width: `${percentage}%` }}></div>
+
+                                <button
+                                    type="button"
+                                    className="budget-breakdown-btn"
+                                    onClick={() =>
+                                        toggleBreakdown(category.id)
+                                    }
+                                    aria-expanded={isExpanded}
+                                >
+                                    <span>
+                                        {isExpanded
+                                            ? "Hide breakdown"
+                                            : "View breakdown"}
+                                    </span>
+
+                                    <ChevronDown
+                                        size={16}
+                                        className={
+                                            isExpanded ? "expanded" : ""
+                                        }
+                                    />
+                                </button>
+
+                                {isExpanded && (
+                                    <div className="budget-breakdown">
+                                        <div className="budget-breakdown-row">
+                                            <span>Allocated</span>
+
+                                            <strong>
+                                                {isCardHidden
+                                                    ? "***"
+                                                    : formatPeso(allocated)}
+                                            </strong>
+                                        </div>
+
+                                        <div className="budget-breakdown-row">
+                                            <span>Spent</span>
+
+                                            <strong>
+                                                {isCardHidden
+                                                    ? "***"
+                                                    : formatPeso(spent)}
+                                            </strong>
+                                        </div>
                                     </div>
-                                    <div className="fund-footer-text">
-                                        <span className="card-label">{percentage.toFixed(1)}% utilized</span>
-                                        <span className={`fund-status ${
-                                        status === "Critical" ? "error" : 
-                                        status === "Excellent" ? "success" : 
-                                        `fund-status-${status.toLowerCase()}`
-                                    }`}>{status}</span>
-                                    </div>
-                                </div>
+                                )}
                             </div>
                         );
                     })}
                 </div>
             )}
         </section>
-    )
+    );
 }

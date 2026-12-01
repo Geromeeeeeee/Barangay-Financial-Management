@@ -1,131 +1,271 @@
-import { createWorker } from 'tesseract.js';
+import { createWorker } from "tesseract.js";
 
-/**
- * Preprocesses an image using an offscreen canvas.
- * Applies color-channel thresholding to strip out red pen/marker annotations 
- * and increase contrast for text recognition.
- */
 const preprocessImage = (file) => {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = img.width;
-      canvas.height = img.height;
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
 
-      ctx.drawImage(img, 0, 0);
+        img.onload = () => {
+            try {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
 
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
 
-      for (let i = 0; i < data.length; i += 4) {
-        // Red-ignorant filter: Uses mostly Green & Blue channels.
-        // Red ink turns bright white so thresholding ignores it.
-        const avg = 0.5 * data[i + 1] + 0.5 * data[i + 2];
-        const v = avg > 140 ? 255 : 0;
-        data[i] = v;     // Red
-        data[i + 1] = v; // Green
-        data[i + 2] = v; // Blue
-      }
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
 
-      ctx.putImageData(imageData, 0, 0);
-      canvas.toBlob((blob) => resolve(blob || file), 'image/png');
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
+                const imageData = ctx.getImageData(
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                const data = imageData.data;
+
+                for (let i = 0; i < data.length; i += 4) {
+                    const gray =
+                        0.299 * data[i] +
+                        0.587 * data[i + 1] +
+                        0.114 * data[i + 2];
+
+                    const value = gray > 160 ? 255 : 0;
+
+                    data[i] = value;
+                    data[i + 1] = value;
+                    data[i + 2] = value;
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+
+                canvas.toBlob(
+                    blob => resolve(blob || file),
+                    "image/png"
+                );
+
+            } catch (error) {
+                reject(error);
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("Unable to load receipt image."));
+        };
+
+        img.src = url;
+    });
 };
 
-/**
- * Searches line-by-line for total-related keywords while excluding contact/footer lines.
- */
+const parseMoney = (text) => {
+    const cleaned = text
+        .trim()
+        .replace(/^[\s:=]+/, "")
+        .trim();
+
+    const match = cleaned.match(
+        /^(?:PHP|₱|P)?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s*(?:PHP|₱)?$/i
+    );
+
+    if (!match) return null;
+
+    const amount = Number(
+        match[1].replace(/,/g, "")
+    );
+
+    if (
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        !Number.isSafeInteger(Math.round(amount * 100))
+    ) {
+        return null;
+    }
+
+    return Number(amount.toFixed(2));
+};
+
 const parseTotalAmount = (text) => {
-  const lines = text.split('\n');
+    const lines = text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
 
-  // Prioritize amounts formatted with currency symbols or explicit decimals (.XX)
-  const numberRegex = /(?:₱|PHP|P)?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{2})|[0-9]+(?:\.[0-9]{2})?)/gi;
-  
-  const totalKeywords = [
-    'total', 'grand total', 'amount due', 'net total', 
-    'subtotal', 'bal due', 'total amount', 'please pay', 'pay amount'
-  ];
-  
-  const ignoreLineKeywords = [
-    'tel:', 'tel', 'phone', 'fax', 'mobile', 'email', 'web', 'http', 'www', 'address'
-  ];
-
-  let keywordMatchedAmounts = [];
-  let allExtractedNumbers = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].toLowerCase();
-
-    // Skip footer lines containing phone numbers, web addresses, or emails
-    if (ignoreLineKeywords.some((kw) => line.includes(kw))) {
-      continue;
-    }
-
-    const matches = [...line.matchAll(numberRegex)];
-
-    for (const match of matches) {
-      const val = parseFloat(match[1].replace(/,/g, ''));
-
-      // Allow 0.00 and above, but discard long account/reference numbers (> 500,000)
-      if (!isNaN(val) && val >= 0 && val < 500000) {
-        const isTotalLine = totalKeywords.some((kw) => line.includes(kw));
-        
-        if (isTotalLine) {
-          keywordMatchedAmounts.push(val);
-        } else if (val > 0) {
-          allExtractedNumbers.push(val);
+    const priorities = [
+        {
+            rank: 4,
+            pattern: /^(total\s+amount\s+sent|total\s+amount\s+received|total\s+amount\s+paid|total\s+amount\s+due|grand\s+total|amount\s+due|net\s+amount\s+due|total\s+payable|net\s+payable|total\s+due)\b/i
+        },
+        {
+            rank: 3,
+            pattern: /^(total\s+amount|amount\s+sent|amount\s+received|amount\s+paid|total\s+payment|net\s+amount|net\s+total)\b/i
+        },
+        {
+            rank: 2,
+            pattern: /^total\b/i
+        },
+        {
+            rank: 1,
+            pattern: /^amount\b/i
         }
-      }
+    ];
+
+    const candidates = [];
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (
+            /^(sub\s*total|vat|tax|discount|change|cash\s+tendered|cash\s+received|reference|ref\b|receipt\s+no|invoice\s+no|balance|transaction\s+id|service\s+fee|transaction\s+fee)\b/i.test(line)
+        ) {
+            continue;
+        }
+
+        for (const priority of priorities) {
+            const labelMatch = line.match(
+                priority.pattern
+            );
+
+            if (!labelMatch) continue;
+
+            const remainingText = line
+                .slice(labelMatch[0].length)
+                .replace(/^[\s:=]+/, "")
+                .trim();
+
+            let detectedAmount = parseMoney(
+                remainingText
+            );
+
+            if (
+                detectedAmount === null &&
+                /^(?:PHP|₱|P)?$/i.test(remainingText) &&
+                i + 1 < lines.length
+            ) {
+                detectedAmount = parseMoney(
+                    lines[i + 1]
+                );
+            }
+
+            if (detectedAmount !== null) {
+                candidates.push({
+                    amount: detectedAmount,
+                    rank: priority.rank,
+                    label: labelMatch[0]
+                });
+
+                break;
+            }
+        }
     }
-  }
 
-  // 1. If keyword line matches were found (even if 0.00), return the highest match on those lines
-  if (keywordMatchedAmounts.length > 0) {
-    return Math.max(...keywordMatchedAmounts);
-  }
+    if (candidates.length === 0) {
+        return {
+            amount: null,
+            ambiguous: false
+        };
+    }
 
-  // 2. Fallback to non-zero scanned numbers
-  return allExtractedNumbers.length > 0 ? Math.max(...allExtractedNumbers) : 0;
+    const highestRank = Math.max(
+        ...candidates.map(candidate => candidate.rank)
+    );
+
+    const bestAmounts = [
+        ...new Set(
+            candidates
+                .filter(candidate =>
+                    candidate.rank === highestRank
+                )
+                .map(candidate => candidate.amount)
+        )
+    ];
+
+    if (bestAmounts.length !== 1) {
+        return {
+            amount: null,
+            ambiguous: true
+        };
+    }
+
+    return {
+        amount: bestAmounts[0],
+        ambiguous: false
+    };
 };
 
-/**
- * Main export function for scanning receipt images.
- */
+const extractNumbers = (text) => {
+    const matches = text.match(
+        /\b(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?\b/g
+    ) || [];
+
+    return matches
+        .map(value =>
+            Number(value.replace(/,/g, ""))
+        )
+        .filter(Number.isFinite);
+};
+
 export const scanReceiptImage = async (imageFile) => {
-  let processedFile = imageFile;
+    const worker = await createWorker("eng");
 
-  // Preprocess image files to clean up color noise and red pen marks
-  if (imageFile.type && imageFile.type.startsWith('image/')) {
     try {
-      processedFile = await preprocessImage(imageFile);
-    } catch (e) {
-      console.warn('Preprocessing failed, using original file instead.', e);
+        await worker.setParameters({
+            tessedit_pageseg_mode: "6"
+        });
+
+        const originalResult = await worker.recognize(
+            imageFile
+        );
+
+        let text = originalResult.data.text || "";
+
+        let result = parseTotalAmount(text);
+
+        if (
+            result.amount === null &&
+            !result.ambiguous
+        ) {
+            try {
+                const processedFile =
+                    await preprocessImage(imageFile);
+
+                const processedResult =
+                    await worker.recognize(processedFile);
+
+                const processedText =
+                    processedResult.data.text || "";
+
+                const parsedResult =
+                    parseTotalAmount(processedText);
+
+                if (
+                    parsedResult.amount !== null ||
+                    parsedResult.ambiguous
+                ) {
+                    text = processedText;
+                    result = parsedResult;
+                }
+
+            } catch (error) {
+                console.warn(
+                    "Receipt preprocessing failed:",
+                    error
+                );
+            }
+        }
+
+        return {
+            rawText: text,
+            extractedNumbers: extractNumbers(text),
+            likelyTotal: result.amount,
+            ambiguous: result.ambiguous
+        };
+
+    } finally {
+        await worker.terminate();
     }
-  }
-
-  const worker = await createWorker('eng');
-
-  // Set Page Segmentation Mode to single block (mode 6) and restrict character whitelist
-  await worker.setParameters({
-    tessedit_pageseg_mode: '6',
-    tessedit_char_whitelist: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.,₱$-: ',
-  });
-
-  const { data: { text } } = await worker.recognize(processedFile);
-  await worker.terminate();
-
-  const rawMatches = text.match(/\b(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?\b/g) || [];
-  const extractedNumbers = rawMatches.map((numStr) => parseFloat(numStr.replace(/,/g, '')));
-  const likelyTotal = parseTotalAmount(text);
-
-  return {
-    rawText: text,
-    extractedNumbers,
-    likelyTotal,
-  };
 };

@@ -1,0 +1,35 @@
+:is(.revenue-form, .expenditure-form) .currency-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+:is(.revenue-form, .expenditure-form) .currency-input-wrapper .currency-symbol {
+    position: absolute;
+    left: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--card-label);
+    pointer-events: none;
+    z-index: 1;
+}
+
+:is(.revenue-form, .expenditure-form) .currency-input-wrapper input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding-left: 34px;
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.revenue-form, .expenditure-form) .currency-input-wrapper:focus-within .currency-symbol {
+    color: #2563eb;
+}
+
+[data-theme="dark"] :is(.revenue-form, .expenditure-form) .currency-input-wrapper .currency-symbol {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] :is(.revenue-form, .expenditure-form) .currency-input-wrapper:focus-within .currency-symbol {
+    color: #34d399;
+}

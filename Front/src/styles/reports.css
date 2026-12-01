@@ -163,14 +163,21 @@
     color: #166534;
     margin: 12px 0;
 }
-
 .report-document {
-    background: white;
+    color-scheme: light;
+    --text-color: #000000;
+    --card-label: #475569;
+    --card-info: #000000;
+    --card-background: #ffffff;
+    --container-background: #ffffff;
+    --container-header: #000000;
+    --border-color: #e2e8f0;
+    background: #ffffff;
     padding: 50px 60px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     border: 1px solid #e2e8f0;
-    color: #000;
-    font-family: 'Arial', sans-serif; 
+    color: #000000;
+    font-family: 'Arial', sans-serif;
     overflow-x: auto;
 }
 
@@ -321,6 +328,26 @@
     overflow-wrap: break-word !important;
 }
 
+.report-document .report-table {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+.report-document .report-table th,
+.report-document .report-table td {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+.report-document .report-table .empty-row {
+    color: #64748b;
+}
+
+.report-document .report-table .total-row td {
+    background-color: #f8fafc;
+    color: #000000;
+    font-weight: bold;
+}
 @media print {
     @page {
         size: A4 portrait;

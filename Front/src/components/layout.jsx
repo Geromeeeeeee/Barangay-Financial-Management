@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { Outlet, NavLink, useNavigate } from "react-router-dom"
 import { useRole } from "../custom_hooks/use_role"
 import axios from "axios"
-import { Home, Inbox, Folder, BarChart, Users, Shield, Settings, LogOut } from "lucide-react"
+import { Home, Inbox, Folder, BarChart, Users, Shield, Settings, LogOut, Sun, Moon } from "lucide-react"
 import sealLogo from "../assets/barangay-malagasang-logo.jpg"
 import NotificationBell from "../components/notification_bell"
 import UserMenu from "../components/user_menu"
@@ -106,8 +106,8 @@ export default function DashboardLayout() {
                 <header className="topnav-header">
                     <div className="topnav-actions">
                         <NotificationBell /> 
-                        <button type="button" onClick={toggleTheme}>
-                            dark
+                        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>
+                            {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
                         </button> 
                         <div onClick={() => navigate("/Settings")} style={{ cursor: 'pointer' }}>
                             <UserMenu />

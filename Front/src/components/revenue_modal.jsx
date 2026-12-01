@@ -1,90 +1,180 @@
-import { useState } from 'react'
-import axios from 'axios'
-import { UploadCloud, FileText, X, ScanLine } from 'lucide-react'
-import { useToast } from '../context/toast_context'
-import { useRole } from '../custom_hooks/use_role'
-import useVerifyReceipt from '../custom_hooks/use_verify_receipt'
-import '../styles/revenue.css'
+import { useState } from "react";
+import axios from "axios";
+import { UploadCloud, FileText, X, ScanLine } from "lucide-react";
+import { useToast } from "../context/toast_context";
+import { useRole } from "../custom_hooks/use_role";
+import useVerifyReceipt from "../custom_hooks/use_verify_receipt";
+import CurrencyInput from "./currency_input";
+import "../styles/revenue.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost/Capstone/Back/endpoints/";
 
-export default function Revenue_Modal({ setIsModalOpen, unreleasedAnnualBudget = null }) {
-    const [loading, setLoading] = useState(false)
-    const [errorMessage, setErrorMessage] = useState('')
-    const today = new Date().toISOString().slice(0, 10);
-    
-    const [receiptFile, setReceiptFile] = useState(null)
-    const [supportingFiles, setSupportingFiles] = useState([])
-    
-    const [amount, setAmount] = useState('')
-    const [particular, setParticular] = useState('NTA')
-    const [customSource, setCustomSource] = useState('')
+const getManilaDate = () => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Manila",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
 
-    const [isScanning, setIsScanning] = useState(false)
-    const [ocrStatus, setOcrStatus] = useState('idle') 
+    const getPart = (type) =>
+        parts.find(part => part.type === type).value;
 
-    const [isDraggingReceipt, setIsDraggingReceipt] = useState(false)
-    const [isDraggingDocs, setIsDraggingDocs] = useState(false)
+    return `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+};
 
-    const { showToast } = useToast()
-    const { isTreasurer } = useRole()
-    const [recordType, setRecordType] = useState(isTreasurer ? 'annual_budget' : 'monthly_receipt')
-    
-    // Updated hook call (removed setIsOverridden and setDetectedAmount)
-    const { handleReceiptChange } = useVerifyReceipt({ setOcrStatus, setIsScanning, setReceiptFile, amount, receiptFile }) 
-    
-    const monthlyReceiptExceedsBudget = recordType === 'monthly_receipt'
-        && unreleasedAnnualBudget !== null
-        && Number(amount) > Number(unreleasedAnnualBudget) + 0.005
+const peso = (value) =>
+    `₱${Number(value).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })}`;
+
+export default function Revenue_Modal({
+    setIsModalOpen,
+    unreleasedAnnualBudget = null
+}) {
+    const [loading, setLoading] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
+
+    const today = getManilaDate();
+
+    const [receiptFile, setReceiptFile] = useState(null);
+    const [supportingFiles, setSupportingFiles] = useState([]);
+
+    const [amount, setAmount] = useState("");
+    const [particular, setParticular] = useState("NTA");
+    const [customSource, setCustomSource] = useState("");
+
+    const [isScanning, setIsScanning] = useState(false);
+    const [ocrStatus, setOcrStatus] = useState("idle");
+
+    const [isDraggingReceipt, setIsDraggingReceipt] = useState(false);
+    const [isDraggingDocs, setIsDraggingDocs] = useState(false);
+
+    const { showToast } = useToast();
+    const { isTreasurer } = useRole();
+
+    const [recordType, setRecordType] = useState(
+        isTreasurer ? "annual_budget" : "monthly_receipt"
+    );
+
+    const {
+        handleReceiptChange,
+        detectedAmount,
+        scanReason
+    } = useVerifyReceipt({
+        setOcrStatus,
+        setIsScanning,
+        setReceiptFile,
+        setAmount,
+        amount,
+        receiptFile
+    });
+
+    const monthlyReceiptExceedsBudget =
+        recordType === "monthly_receipt" &&
+        unreleasedAnnualBudget !== null &&
+        Number(amount) > Number(unreleasedAnnualBudget) + 0.005;
 
     const handleRecordTypeChange = (event) => {
-        const nextRecordType = event.target.value
-        setRecordType(nextRecordType)
-    }
+        setRecordType(event.target.value);
+    };
 
     const handleSubmit = async (event) => {
-        event.preventDefault()
-        setLoading(true)
-        setErrorMessage('')
+        event.preventDefault();
 
-        const formData = new FormData(event.target)
-        formData.set('record_type', recordType)
+        setLoading(true);
+        setErrorMessage("");
 
-        formData.delete('attachments[]')
+        const formData = new FormData(event.target);
+
+        formData.set("record_type", recordType);
+        formData.set("amount", amount);
+        formData.delete("attachments[]");
+
         if (receiptFile) {
-            formData.append('attachments[]', receiptFile)
+            formData.append("attachments[]", receiptFile);
         }
-        supportingFiles.forEach((file) => formData.append('attachments[]', file))
 
-        // Automatically flag override if OCR status is mismatch or unreadable
-        const shouldOverride = ocrStatus === 'mismatch' || ocrStatus === 'unreadable'
-        formData.append('ocr_overridden', shouldOverride ? 1 : 0)
+        supportingFiles.forEach(file =>
+            formData.append("attachments[]", file)
+        );
+
+        const shouldOverride = ocrStatus !== "matched";
+
+        formData.set(
+            "ocr_overridden",
+            shouldOverride ? 1 : 0
+        );
 
         try {
+            if (isScanning) {
+                throw new Error(
+                    "Please allow the receipt scan to finish."
+                );
+            }
+
+            if (
+                !Number.isFinite(Number(amount)) ||
+                Number(amount) <= 0
+            ) {
+                throw new Error(
+                    "Please enter a valid positive amount."
+                );
+            }
+
+            if (
+                recordType === "monthly_receipt" &&
+                formData.get("receipt_date") !== getManilaDate()
+            ) {
+                throw new Error(
+                    "Monthly receipts must be recorded using today's date."
+                );
+            }
+
             if (monthlyReceiptExceedsBudget) {
-                throw new Error('The monthly receipt exceeds the unreleased annual budget.')
+                throw new Error(
+                    "The monthly receipt exceeds the unreleased annual budget."
+                );
             }
 
-            const response = await axios.post(`${API_URL}revenue/add_revenue.php`, formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-                withCredentials: true
-            })
+            const response = await axios.post(
+                `${API_URL}revenue/add_revenue.php`,
+                formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data"
+                    },
+                    withCredentials: true
+                }
+            );
 
-            if (response?.data?.status === 'revenue_recorded') {
-                showToast("Revenue recorded successfully!", "success")
-                setIsModalOpen(false)
+            if (response?.data?.status === "revenue_recorded") {
+                showToast(
+                    "Revenue recorded successfully!",
+                    "success"
+                );
+
+                setIsModalOpen(false);
+
             } else {
-                setErrorMessage("Failed to record revenue.")
-                showToast("Failed to record revenue.", "error")
+                setErrorMessage("Failed to record revenue.");
+                showToast("Failed to record revenue.", "error");
             }
-        } catch (err) {
-            const msg = err.response?.data?.message || err.message || "Server error. Please check your backend connection."
-            setErrorMessage(msg)
-            showToast(msg, "error")
+
+        } catch (error) {
+            const message =
+                error.response?.data?.message ||
+                error.message ||
+                "Server error. Please check your backend connection.";
+
+            setErrorMessage(message);
+            showToast(message, "error");
+
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
 
     return (
         <div
@@ -93,87 +183,258 @@ export default function Revenue_Modal({ setIsModalOpen, unreleasedAnnualBudget =
             className="revenue-modal-background"
             onClick={() => setIsModalOpen(false)}
         >
-            <div className="revenue-modal" onClick={(event) => event.stopPropagation()}>
+            <div
+                className="revenue-modal"
+                onClick={event => event.stopPropagation()}
+            >
                 <h2>Record Revenue</h2>
-                
-                {errorMessage && <div className="revenue-modal-error">{errorMessage}</div>}
 
-                <form onSubmit={handleSubmit} className="revenue-form">
+                {errorMessage && (
+                    <div className="revenue-modal-error">
+                        {errorMessage}
+                    </div>
+                )}
+
+                <form
+                    onSubmit={handleSubmit}
+                    className="revenue-form"
+                >
                     <label>
                         <span>Record type</span>
-                        <select value={recordType} onChange={handleRecordTypeChange}>
-                            <option value="monthly_receipt">Monthly fund receipt</option>
+
+                        <select
+                            value={recordType}
+                            onChange={handleRecordTypeChange}
+                        >
+                            <option value="monthly_receipt">
+                                Monthly fund receipt
+                            </option>
+
                             {isTreasurer && (
-                                <option value="annual_budget">Annual approved budget</option>
+                                <option value="annual_budget">
+                                    Annual approved budget
+                                </option>
                             )}
                         </select>
                     </label>
 
-                    {recordType === 'monthly_receipt' && (
+                    {recordType === "monthly_receipt" && (
                         <label>
                             <span>Actual receipt date</span>
-                            <input 
-                            name="receipt_date" 
-                            type="date" 
-                            defaultValue={today} 
-                            max={today} 
-                            required 
-                        />
-                        </label>
-                    )}
-                    {isTreasurer && (
-                        recordType === 'annual_budget' && (
-                        <label>
-                            <span>Particular/Source</span>
-                            <select
-                                name="particular"
-                                value={particular}
-                                onChange={(event) => setParticular(event.target.value)}
-                            >
-                                <option value="NTA">NTA</option>
-                                <option value="Local Income">Local Income</option>
-                                <option value="Others">Others</option>
-                            </select>
-                        </label>
-                    )
-                    )}
 
-                    {recordType === 'monthly_receipt' ? (
-                        <label>
-                            <span>Description/source</span>
-                            <input name="source" type="text" placeholder="e.g., January fund release" required />
-                        </label>
-                    ) : particular === 'Others' && (
-                        <label>
-                            <span>Specific Revenue Particular/Source</span>
                             <input
-                                name="source"
-                                type="text"
-                                value={customSource}
-                                onChange={(event) => setCustomSource(event.target.value)}
-                                placeholder="e.g., Service Fee"
+                                name="receipt_date"
+                                type="date"
+                                defaultValue={today}
+                                min={today}
+                                max={today}
                                 required
                             />
                         </label>
                     )}
 
+                    {isTreasurer &&
+                        recordType === "annual_budget" && (
+                            <label>
+                                <span>Particular/Source</span>
+
+                                <select
+                                    name="particular"
+                                    value={particular}
+                                    onChange={event =>
+                                        setParticular(event.target.value)
+                                    }
+                                >
+                                    <option value="NTA">NTA</option>
+                                    <option value="Local Income">Local Income</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                            </label>
+                        )}
+
+                    <div className="form-group">
+                        <span>
+                            {recordType === "monthly_receipt"
+                                ? "Receipt / Proof of Fund Release"
+                                : "Primary Receipt / Voucher"}
+                        </span>
+
+                        <small className="muted">
+                            Upload the receipt to automatically extract the amount.
+                        </small>
+
+                        <div
+                            className={`drop-zone ${
+                                isDraggingReceipt ? "dragging" : ""
+                            }`}
+                            onDragOver={event => {
+                                event.preventDefault();
+                                setIsDraggingReceipt(true);
+                            }}
+                            onDragLeave={() =>
+                                setIsDraggingReceipt(false)
+                            }
+                            onDrop={event => {
+                                event.preventDefault();
+                                setIsDraggingReceipt(false);
+
+                                if (event.dataTransfer.files.length > 0) {
+                                    handleReceiptChange(
+                                        event.dataTransfer.files[0]
+                                    );
+                                }
+                            }}
+                        >
+                            {!receiptFile && (
+                                <label
+                                    htmlFor="revenue-receipt-upload"
+                                    className="drop-zone-label"
+                                >
+                                    <div className="drop-prompt">
+                                        <UploadCloud
+                                            className="drop-icon"
+                                            size={24}
+                                        />
+
+                                        <p>
+                                            Drag & drop receipt here or{" "}
+                                            <strong>browse</strong>
+                                        </p>
+                                    </div>
+                                </label>
+                            )}
+
+                            {receiptFile && (
+                                <div className="file-preview">
+                                    <div
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: "8px"
+                                        }}
+                                    >
+                                        <FileText
+                                            size={16}
+                                            color="#64748b"
+                                        />
+
+                                        <span>{receiptFile.name}</span>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        aria-label="Remove receipt"
+                                        onClick={() =>
+                                            handleReceiptChange(null)
+                                        }
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            )}
+
+                            <input
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.pdf"
+                                className="file-input-hidden"
+                                id="revenue-receipt-upload"
+                                onChange={event => {
+                                    const file = event.target.files[0];
+                                    event.target.value = "";
+
+                                    if (file) {
+                                        handleReceiptChange(file);
+                                    }
+                                }}
+                            />
+                        </div>
+
+                        {isScanning && (
+                            <div className="ocr-scanning-text">
+                                <ScanLine size={16} />
+                                Extracting amount from receipt...
+                            </div>
+                        )}
+
+                        {!isScanning && ocrStatus === "matched" && (
+                            <div className="ocr-warning-box matched">
+                                <strong>
+                                    Amount successfully extracted
+                                </strong>
+
+                                <p style={{ margin: "4px 0 0" }}>
+                                    Detected amount: {peso(detectedAmount)}
+                                </p>
+                            </div>
+                        )}
+
+                        {!isScanning &&
+                            ocrStatus === "mismatch" && (
+                                <div className="ocr-warning-box mismatch">
+                                    <strong>Amount modified</strong>
+
+                                    <p style={{ margin: "4px 0 0" }}>
+                                        OCR detected {peso(detectedAmount)}.
+                                        This transaction will require manual verification.
+                                    </p>
+                                </div>
+                            )}
+
+                        {!isScanning &&
+                            ocrStatus === "unreadable" && (
+                                <div className="ocr-warning-box mismatch">
+                                    <strong>
+                                        Automatic extraction unavailable
+                                    </strong>
+
+                                    <p style={{ margin: "4px 0 0" }}>
+                                        {scanReason === "unsupported"
+                                            ? "Automatic scanning supports JPG and PNG receipts. Upload an image or enter the amount manually."
+                                            : scanReason === "ambiguous"
+                                                ? "Multiple possible totals were detected. Please review the receipt and enter the correct amount."
+                                                : "The receipt total could not be identified. Upload a clearer image or enter the amount manually."}
+                                    </p>
+
+                                    <p style={{ margin: "4px 0 0" }}>
+                                        Manual verification will be required.
+                                    </p>
+                                </div>
+                            )}
+                    </div>
+
                     <label>
                         <span>Amount (₱)</span>
-                        <input
+
+                        <CurrencyInput
                             name="amount"
-                            type="number"
-                            min="0"
-                            step="0.01"
                             value={amount}
-                            onChange={(event) => setAmount(event.target.value)}
-                            placeholder="0.00"
+                            onChange={setAmount}
+                            min={0.01}
+                            disabled={isScanning}
                             required
                         />
-                        {recordType === 'monthly_receipt' && unreleasedAnnualBudget !== null && (
-                            <small className={monthlyReceiptExceedsBudget ? 'revenue-modal-error' : 'muted'}>
-                                Unreleased annual budget: ₱{Number(unreleasedAnnualBudget).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                            </small>
-                        )}
+
+                        <small className="muted">
+                            {isScanning
+                                ? "Waiting for OCR result..."
+                                : detectedAmount !== null
+                                    ? "Review the extracted amount before saving."
+                                    : "Upload a receipt for automatic extraction or enter the amount manually."}
+                        </small>
+
+                        {recordType === "monthly_receipt" &&
+                            unreleasedAnnualBudget !== null && (
+                                <small
+                                    className={
+                                        monthlyReceiptExceedsBudget
+                                            ? "revenue-modal-error"
+                                            : "muted"
+                                    }
+                                >
+                                    Unreleased annual budget: {peso(unreleasedAnnualBudget)}
+                                </small>
+                            )}
+
                         {monthlyReceiptExceedsBudget && (
                             <small className="revenue-modal-error">
                                 The receipt amount cannot exceed the unreleased annual budget.
@@ -181,116 +442,120 @@ export default function Revenue_Modal({ setIsModalOpen, unreleasedAnnualBudget =
                         )}
                     </label>
 
-                    <div className="form-group">
-                        <span>{recordType === 'monthly_receipt' ? 'Receipt / Proof of Fund Release' : 'Primary Receipt / Voucher'} <small>(Required for OCR)</small></span>
-                        <div 
-                            className={`drop-zone ${isDraggingReceipt ? 'dragging' : ''}`}
-                            onDragOver={(e) => { e.preventDefault(); setIsDraggingReceipt(true); }}
-                            onDragLeave={() => setIsDraggingReceipt(false)}
-                            onDrop={(e) => {
-                                e.preventDefault();
-                                setIsDraggingReceipt(false);
-                                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                                    handleReceiptChange(e.dataTransfer.files[0]);
-                                }
-                            }}
-                        >
-                            {!receiptFile && (
-                                <label htmlFor="revenue-receipt-upload" className="drop-zone-label">
-                                    <div className="drop-prompt">
-                                        <UploadCloud className="drop-icon" size={24} />
-                                        <p>Drag & drop receipt here or <strong>browse</strong></p>
-                                    </div>
-                                </label>
-                            )}
-                            
-                            {receiptFile && (
-                                <div className="file-preview">
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <FileText size={16} color="#64748b" />
-                                        <span>{receiptFile.name}</span>
-                                    </div>
-                                    <button type="button" onClick={(e) => { e.preventDefault(); setReceiptFile(null); }}>
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            )}
+                    {recordType === "monthly_receipt" ? (
+                        <label>
+                            <span>Description/source</span>
 
-                            <input 
-                                type="file" 
-                                accept=".jpg,.jpeg,.png,.pdf"
-                                onChange={(e) => handleReceiptChange(e.target.files[0] || null)}
-                                className="file-input-hidden"
-                                id="revenue-receipt-upload"
+                            <input
+                                name="source"
+                                type="text"
+                                placeholder="e.g., January fund release"
+                                required
                             />
-                        </div>
+                        </label>
+                    ) : particular === "Others" && (
+                        <label>
+                            <span>Specific Revenue Particular/Source</span>
 
-                        {isScanning && (
-                            <div className="ocr-scanning-text">
-                                <ScanLine size={16} /> Scanning receipt...
-                            </div>
-                        )}
-
-                        {!isScanning && ocrStatus === 'matched' && (
-                            <div className="ocr-warning-box matched">
-                                <strong>Verified</strong>
-                            </div>
-                        )}
-
-                        {!isScanning && (ocrStatus === 'mismatch' || ocrStatus === 'unreadable') && (
-                            <div className="ocr-warning-box mismatch" style={{ background: '#fef2f2', border: '1px solid #fca5a5', padding: '10px', borderRadius: '6px', color: '#991b1b', fontSize: '0.85rem' }}>
-                                <strong>Status: Not Verified</strong>
-                                <p style={{ margin: '4px 0 0 0' }}>
-                                    Note: Automatic verification unsuccessful due to an amount discrepancy or image clarity. Upload another file or proceed with manual approval.
-                                </p>
-                            </div>
-                        )}
-                    </div>
+                            <input
+                                name="source"
+                                type="text"
+                                value={customSource}
+                                onChange={event =>
+                                    setCustomSource(event.target.value)
+                                }
+                                placeholder="e.g., Service Fee"
+                                required
+                            />
+                        </label>
+                    )}
 
                     <div className="form-group">
-                        <span>Supporting Documents <small>(Optional)</small></span>
-                        <div 
-                            className={`drop-zone ${isDraggingDocs ? 'dragging' : ''}`}
-                            onDragOver={(e) => { e.preventDefault(); setIsDraggingDocs(true); }}
-                            onDragLeave={() => setIsDraggingDocs(false)}
-                            onDrop={(e) => {
-                                e.preventDefault();
+                        <span>
+                            Supporting Documents{" "}
+                            <small>(Required)</small>
+                        </span>
+
+                        <div
+                            className={`drop-zone ${
+                                isDraggingDocs ? "dragging" : ""
+                            }`}
+                            onDragOver={event => {
+                                event.preventDefault();
+                                setIsDraggingDocs(true);
+                            }}
+                            onDragLeave={() =>
+                                setIsDraggingDocs(false)
+                            }
+                            onDrop={event => {
+                                event.preventDefault();
                                 setIsDraggingDocs(false);
-                                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                                    setSupportingFiles((prev) => [...prev, ...Array.from(e.dataTransfer.files)]);
+
+                                if (event.dataTransfer.files.length > 0) {
+                                    setSupportingFiles(prev => [
+                                        ...prev,
+                                        ...Array.from(event.dataTransfer.files)
+                                    ]);
                                 }
                             }}
                         >
-                            <label htmlFor="revenue-docs-upload" className="drop-zone-label">
+                            <label
+                                htmlFor="revenue-docs-upload"
+                                className="drop-zone-label"
+                            >
                                 <div className="drop-prompt">
-                                    <UploadCloud className="drop-icon" size={24} />
-                                    <p>Drag & drop additional documents here or <strong>browse</strong></p>
+                                    <UploadCloud
+                                        className="drop-icon"
+                                        size={24}
+                                    />
+
+                                    <p>
+                                        Drag & drop additional documents here or{" "}
+                                        <strong>browse</strong>
+                                    </p>
                                 </div>
                             </label>
 
-                            <input 
-                                type="file" 
+                            <input
+                                type="file"
                                 multiple
                                 accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                                onChange={(e) => setSupportingFiles(Array.from(e.target.files))}
                                 className="file-input-hidden"
                                 id="revenue-docs-upload"
+                                onChange={event =>
+                                    setSupportingFiles(
+                                        Array.from(event.target.files)
+                                    )
+                                }
                             />
 
                             {supportingFiles.length > 0 && (
                                 <ul className="selected-files-list">
                                     {supportingFiles.map((file, index) => (
                                         <li key={`${file.name}-${index}`}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                <FileText size={14} color="#64748b" />
+                                            <div
+                                                style={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: "8px"
+                                                }}
+                                            >
+                                                <FileText
+                                                    size={14}
+                                                    color="#64748b"
+                                                />
+
                                                 <span>{file.name}</span>
                                             </div>
-                                            <button 
-                                                type="button" 
-                                                onClick={(e) => { 
-                                                    e.preventDefault(); 
-                                                    setSupportingFiles((prev) => prev.filter((_, i) => i !== index)); 
-                                                }}
+
+                                            <button
+                                                type="button"
+                                                aria-label="Remove supporting document"
+                                                onClick={() =>
+                                                    setSupportingFiles(prev =>
+                                                        prev.filter((_, i) => i !== index)
+                                                    )
+                                                }
                                             >
                                                 <X size={12} />
                                             </button>
@@ -302,15 +567,20 @@ export default function Revenue_Modal({ setIsModalOpen, unreleasedAnnualBudget =
                     </div>
 
                     <div className="revenue-modal-actions">
-                        <button type="button" className="btn-cancel" onClick={() => setIsModalOpen(false)}>
+                        <button
+                            type="button"
+                            className="btn-cancel"
+                            onClick={() => setIsModalOpen(false)}
+                        >
                             Cancel
                         </button>
-                        <button 
-                            type="submit" 
-                            className="btn-save" 
+
+                        <button
+                            type="submit"
+                            className="btn-save"
                             disabled={
-                                loading || 
-                                isScanning || 
+                                loading ||
+                                isScanning ||
                                 monthlyReceiptExceedsBudget
                             }
                         >
@@ -320,5 +590,5 @@ export default function Revenue_Modal({ setIsModalOpen, unreleasedAnnualBudget =
                 </form>
             </div>
         </div>
-    )
+    );
 }
