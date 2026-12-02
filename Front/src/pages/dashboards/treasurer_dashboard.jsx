@@ -9,6 +9,7 @@ import {
 import { useTreasurerStats } from "../../custom_hooks/use_treasurer_stats";
 import RecentActivity from "../../components/recent_activity";
 import BudgetBalances from "../../components/budget_balances";
+import BudgetBalancesChartCards from "../../components/budget_balances_chart_card";
 import AnnualBudgetReleaseSection from "../../components/annual_budget_release_section";
 import BalanceModal from "../../components/balance_modal";
 
@@ -18,6 +19,8 @@ export default function TreasurerDashboard({ user }) {
     const { stats, loading, error, refresh } = useTreasurerStats();
     const [activityType, setActivityType] = useState("revenue");
     const [hiddenCategories, setHiddenCategories] = useState({});
+    
+    const [budgetViewMode, setBudgetViewMode] = useState("cards"); 
 
     const toggleCategory = (id) => {
         setHiddenCategories(prev => ({
@@ -106,19 +109,71 @@ export default function TreasurerDashboard({ user }) {
                 />
             </section>
 
-            <BudgetBalances 
-            loading={loading} 
-            stats={stats} 
-            getCategoryStatus={getCategoryStatus} 
-            hiddenCategories={hiddenCategories} 
-            toggleCategory={toggleCategory} 
-            toggleAll={toggleAll}
-            formatPeso={formatPeso}
-            onOpenDeficitModal={(category) => {
-                setSelectedDeficitCategory(category);
-                setIsmodalOpen(true);
-            }} 
-        />
+            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "-0.5rem" }}>
+                <div className="view-toggle-group" style={{ display: "flex", gap: "0.25rem", background: "var(--card-bg, #f3f4f6)", padding: "4px", borderRadius: "8px" }}>
+                    <button
+                        type="button"
+                        onClick={() => setBudgetViewMode("cards")}
+                        className={`btn-subtle ${budgetViewMode === "cards" ? "active" : ""}`}
+                        style={{
+                            padding: "4px 10px",
+                            borderRadius: "6px",
+                            border: "none",
+                            background: budgetViewMode === "cards" ? "white" : "transparent",
+                            cursor: "pointer",
+                            fontWeight: budgetViewMode === "cards" ? "600" : "400",
+                            boxShadow: budgetViewMode === "cards" ? "0 1px 3px rgba(0,0,0,0.1)" : "none"
+                        }}
+                    >
+                        Numeric
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setBudgetViewMode("stats")}
+                        className={`btn-subtle ${budgetViewMode === "stats" ? "active" : ""}`}
+                        style={{
+                            padding: "4px 10px",
+                            borderRadius: "6px",
+                            border: "none",
+                            background: budgetViewMode === "stats" ? "white" : "transparent",
+                            cursor: "pointer",
+                            fontWeight: budgetViewMode === "stats" ? "600" : "400",
+                            boxShadow: budgetViewMode === "stats" ? "0 1px 3px rgba(0,0,0,0.1)" : "none"
+                        }}
+                    >
+                        Chart
+                    </button>
+                </div>
+            </div>
+
+            {budgetViewMode === "cards" ? (
+                <BudgetBalances 
+                    loading={loading} 
+                    stats={stats} 
+                    getCategoryStatus={getCategoryStatus} 
+                    hiddenCategories={hiddenCategories} 
+                    toggleCategory={toggleCategory} 
+                    toggleAll={toggleAll}
+                    formatPeso={formatPeso}
+                    onOpenDeficitModal={(category) => {
+                        setSelectedDeficitCategory(category);
+                        setIsmodalOpen(true);
+                    }} 
+                />
+            ) : (
+                <BudgetBalancesChartCards 
+                    loading={loading}
+                    stats={stats}
+                    hiddenCategories={hiddenCategories}
+                    toggleCategory={toggleCategory}
+                    toggleAll={toggleAll}
+                    formatPeso={formatPeso}
+                    onOpenDeficitModal={(category) => {
+                        setSelectedDeficitCategory(category);
+                        setIsmodalOpen(true);
+                    }}
+                />
+            )}
 
             <AnnualBudgetReleaseSection stats={stats} loading={loading} formatPeso={formatPeso} isVisible={true} />
 
