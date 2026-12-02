@@ -128,6 +128,34 @@ $annualUtilizationPercentage = $annualApprovedBudget > 0 ? ($totalAnnualExpendit
 $totalRemaining = array_reduce($categoryBalances, static function ($total, $category) {
     return $total + (float)$category['balance'];
 }, 0.0);
+$unspentAllocationsOverMonth = $pdo->query("
+    SELECT a.id, a.allocation_date, a.amount,
+           r.source AS receipt_source,
+           c.name AS category_name,
+           s.name AS subcategory_name,
+           COALESCE(SUM(e.amount), 0) AS expenditure_amount,
+           a.amount - COALESCE(SUM(e.amount), 0) AS remaining_amount
+    FROM monthly_subcategory_allocations a
+    JOIN revenues r ON r.id = a.revenue_id
+    JOIN budget_subcategories s ON s.id = a.subcategory_id
+    JOIN budget_categories c ON c.id = s.category_id
+    LEFT JOIN expenditures e
+        ON e.monthly_allocation_id = a.id
+        AND e.status = 'verified'
+    WHERE r.record_type = 'monthly_receipt'
+      AND r.status = 'verified'
+      AND DATE_ADD(a.allocation_date, INTERVAL 1 MONTH) <= CURDATE()
+    GROUP BY a.id, a.allocation_date, a.amount, r.source, c.name, s.name
+    HAVING remaining_amount > 0
+    ORDER BY a.allocation_date, a.id
+")->fetchAll(PDO::FETCH_ASSOC);
+foreach ($unspentAllocationsOverMonth as &$allocation) {
+    $allocation['id'] = (int)$allocation['id'];
+    $allocation['amount'] = (float)$allocation['amount'];
+    $allocation['expenditure_amount'] = (float)$allocation['expenditure_amount'];
+    $allocation['remaining_amount'] = (float)$allocation['remaining_amount'];
+}
+unset($allocation);
 
 // ============ RECENT RECORDS (last 5) ============
 $recentActivity = $pdo->query("
@@ -169,6 +197,7 @@ echo json_encode([
     'allocatedButUnspentBalance' => $allocatedButUnspentBalance,
     'monthlyLinkedExpenditures' => $monthlyLinkedExpenditures,
     'legacyExpenditures' => $legacyExpenditures,
+    'unspentAllocationsOverMonth' => $unspentAllocationsOverMonth,
     'categoryBalances' => $categoryBalances,
     'recentActivity'  => $recentActivity,
     'recentExpenditures' => $recentExpenditures,

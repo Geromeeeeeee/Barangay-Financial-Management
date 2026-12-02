@@ -187,6 +187,19 @@
     font-size: .84rem; 
 }
 
+.subcategory-row.unspent-warning {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+}
+
+.subcategory-unspent-warning {
+    display: inline-block;
+    border-radius: 999px;
+    color: var(--warning-text);
+    font-size: .68rem;
+    font-weight: 700;
+}
+
 .subcategory-title { 
     display: flex; 
     justify-content: space-between; 
@@ -215,6 +228,11 @@
     border: 1px solid #e2e8f0; 
     border-radius: 6px; 
     font-size: .76rem; 
+}
+
+.allocation-history-row.unspent-warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
 }
 
 .allocation-history-row small { display: block; color: #64748b; margin-top: 3px; }

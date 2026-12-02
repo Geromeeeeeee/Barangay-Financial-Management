@@ -61,7 +61,8 @@ try {
         $monthlyAllocationId = (int)$exp['monthly_allocation_id'];
 
         $allocation = $pdo->prepare('
-            SELECT amount, allocation_date
+            SELECT amount, allocation_date,
+                   YEAR(allocation_date) AS allocation_year
             FROM monthly_subcategory_allocations
             WHERE id = :id
             FOR UPDATE
@@ -70,6 +71,10 @@ try {
         $allocationRow = $allocation->fetch(PDO::FETCH_ASSOC);
         if (!$allocationRow) {
             throw new Exception('The expenditure monthly allocation could not be found.');
+        }
+        $activeYear = (int)$pdo->query('SELECT YEAR(CURDATE())')->fetchColumn();
+        if ((int)$allocationRow['allocation_year'] !== $activeYear) {
+            throw new Exception('Previous-year monthly allocations are not spendable.');
         }
 
         $allocationAmount = (float)$allocationRow['amount'];

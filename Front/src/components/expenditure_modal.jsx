@@ -57,6 +57,7 @@ export default function ExpenditureModal({
     const availableAllocations = monthlyAllocations.filter(
         allocation =>
             allocation.is_active !== false &&
+            allocation.is_spendable === true &&
             Number(allocation.remaining_amount) > 0
     );
 

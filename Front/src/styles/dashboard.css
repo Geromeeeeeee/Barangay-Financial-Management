@@ -211,8 +211,126 @@
 .annual-progress-fill { height: 100%; border-radius: inherit; transition: width 0.3s ease; }
 .annual-progress-fill.release { background: linear-gradient(90deg, #2563eb, #60a5fa); }
 .annual-progress-fill.utilization { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+.annual-unspent-warning-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--warning-accent);
+    border-radius: 10px;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.annual-unspent-warning-summary > span:nth-child(2) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.annual-unspent-warning-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fef3c7;
+    color: #b45309;
+    font-weight: 800;
+}
+
+.annual-unspent-warning-chevron {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.logout-modal.annual-unspent-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 900px;
+    max-height: 85vh;
+    padding: 24px;
+}
+
+.annual-unspent-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.annual-unspent-modal-header h2 {
+    margin: 0;
+    color: var(--card-label);
+    font-size: 1.2rem;
+}
+
+.annual-unspent-close {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.annual-unspent-modal-list {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+    min-height: 0;
+    margin-top: 14px;
+    overflow-y: auto;
+}
+
+.annual-unspent-allocation {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(110px, auto));
+    gap: 14px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.annual-unspent-allocation-details,
+.annual-unspent-allocation-amount {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.annual-unspent-allocation-details strong {
+    color: var(--card-label);
+}
+
+.annual-unspent-allocation-details span,
+.annual-unspent-allocation-amount span {
+    color: #64748b;
+    font-size: .75rem;
+}
+
+.annual-unspent-allocation-amount strong {
+    color: var(--card-info);
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 700px) {
     .annual-release-grid, .annual-release-balances { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .annual-unspent-allocation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .annual-unspent-allocation-details { grid-column: 1 / -1; }
 }
 
 .dash-link {

@@ -88,7 +88,13 @@ try {
                 GREATEST(
                     0.00,
                     a.amount - COALESCE(SUM(e.amount), 0)
-                ) AS remaining_amount
+                ) AS remaining_amount,
+                (YEAR(a.allocation_date) < YEAR(CURDATE())) AS is_previous_year,
+                (YEAR(a.allocation_date) = YEAR(CURDATE())) AS is_spendable,
+                (
+                    DATE_ADD(a.allocation_date, INTERVAL 1 MONTH) <= CURDATE()
+                    AND a.amount - COALESCE(SUM(e.amount), 0) > 0
+                ) AS unspent_warning
             FROM monthly_subcategory_allocations a
             JOIN revenues r
                 ON r.id = a.revenue_id
@@ -124,11 +130,18 @@ try {
         ");
 
         $history->execute($parameters);
+        $historyRows = $history->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($historyRows as &$row) {
+            $row['is_previous_year'] = (bool)$row['is_previous_year'];
+            $row['is_spendable'] = (bool)$row['is_spendable'];
+            $row['unspent_warning'] = (bool)$row['unspent_warning'];
+        }
+        unset($row);
 
         echo json_encode([
             'status' => 'success',
             'receipts' => $receipts,
-            'history' => $history->fetchAll(PDO::FETCH_ASSOC)
+            'history' => $historyRows
         ]);
 
         exit();

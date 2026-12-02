@@ -23,6 +23,12 @@
 
     /*Hovers and Actives*/
     --hover-color:#eff6ff;
+
+    /*Warnings*/
+    --warning-text: #b45309;
+    --warning-bg: #fef3c7;
+    --warning-border: #fcd34d;
+    --warning-accent: #d97706;
 }
 
 [data-theme="dark"]{
@@ -50,6 +56,12 @@
 
     /*Hovers and Actives*/
     --hover-color:rgba(255, 255, 255, 0.08);
+
+    /*Warning Color*/
+    --warning-text: #fbbf24;
+    --warning-bg: rgba(245, 158, 11, 0.14);
+    --warning-border: rgba(251, 191, 36, 0.35);
+    --warning-accent: #f59e0b;
 }
 
 /* Theme colors only; original component geometry is preserved. */

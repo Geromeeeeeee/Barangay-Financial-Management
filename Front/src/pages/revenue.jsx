@@ -296,11 +296,10 @@ export default function Revenue() {
                                                             onClick={() =>
                                                                 setAllocationReceipt(r)
                                                             }
-                                                            disabled={
-                                                                r.remaining_amount <= 0
-                                                            }
                                                         >
-                                                            Allocate Funds
+                                                            {Number(r.remaining_amount) <= 0
+                                                                ? 'View Allocations'
+                                                                : 'Allocate Funds'}
                                                         </button>
                                                     )
                                                 )}
@@ -586,6 +585,35 @@ function ReceiptAllocationModal({
                         </span>
                     </div>
                 </div>
+
+                {history.length > 0 && (
+                    <section className="receipt-allocation-history">
+                        <h3>Individual monthly allocations</h3>
+                        <div className="receipt-allocation-history-list">
+                            {history.map(allocation => (
+                                <div
+                                    className={`receipt-allocation-history-entry${allocation.unspent_warning ? ' unspent-warning' : ''}`}
+                                    key={allocation.id}
+                                >
+                                    <div>
+                                        <strong>
+                                            {allocation.category_name} / {allocation.subcategory_name}
+                                        </strong>
+                                        <small>Allocated {allocation.allocation_date}</small>
+                                        {allocation.unspent_warning && (
+                                            <small className="receipt-allocation-warning-label">
+                                                Unspent for over a month
+                                            </small>
+                                        )}
+                                    </div>
+                                    <span>{pesoValue(allocation.amount)} allocated</span>
+                                    <span>{pesoValue(allocation.expenditure_amount)} spent</span>
+                                    <span>{pesoValue(allocation.remaining_amount)} remaining</span>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
 
                 {remaining > 0 && (
                     <form

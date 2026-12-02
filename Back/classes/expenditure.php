@@ -27,6 +27,7 @@ class Expenditure {
                 }
                 $monthlyAllocation = $this->database->prepare('
                     SELECT a.id, a.amount AS allocation_amount, a.allocation_date,
+                           YEAR(a.allocation_date) AS allocation_year,
                            r.record_type,
                            s.id AS allocation_subcategory_id,
                            s.category_id AS allocation_category_id,
@@ -45,6 +46,10 @@ class Expenditure {
                 $monthlyAllocationRow = $monthlyAllocation->fetch(PDO::FETCH_ASSOC);
                 if (!$monthlyAllocationRow) {
                     throw new Exception('The selected monthly allocation does not exist or is invalid.');
+                }
+                $activeYear = (int)$this->database->query('SELECT YEAR(CURDATE())')->fetchColumn();
+                if ((int)$monthlyAllocationRow['allocation_year'] !== $activeYear) {
+                    throw new Exception('Previous-year monthly allocations are not spendable.');
                 }
 
                 // 1. Calculate remaining balance of THIS specific monthly allocation (floored at 0)

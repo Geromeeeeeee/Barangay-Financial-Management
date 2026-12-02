@@ -74,7 +74,22 @@ export default function Expenditure() {
         return allocDate.getMonth() + 1 === activeMonth && allocDate.getFullYear() === activeYear;
     });
 
-    const allocationsBySubcategory = filteredMonthlyAllocations.reduce((groups, allocation) => {
+    const agedUnspentAllocations = monthlyAllocations.filter(
+        (allocation) => allocation.unspent_warning === true
+    );
+    const historyAllocations = Array.from(new Map(
+        [...filteredMonthlyAllocations, ...agedUnspentAllocations]
+            .map((allocation) => [String(allocation.id), allocation])
+    ).values());
+
+    const allocationsBySubcategory = historyAllocations.reduce((groups, allocation) => {
+        const key = String(allocation.subcategory_id);
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(allocation);
+        return groups;
+    }, {});
+
+    const currentMonthAllocationsBySubcategory = filteredMonthlyAllocations.reduce((groups, allocation) => {
         const key = String(allocation.subcategory_id);
         if (!groups[key]) groups[key] = [];
         groups[key].push(allocation);
@@ -90,7 +105,10 @@ export default function Expenditure() {
                     const hasAllocationThisMonth = filteredMonthlyAllocations.some(
                         (alloc) => String(alloc.subcategory_id) === String(subcategory.id)
                     );
-                    return isActive && hasAllocationThisMonth;
+                    const hasAgedUnspentAllocation = agedUnspentAllocations.some(
+                        (alloc) => String(alloc.subcategory_id) === String(subcategory.id)
+                    );
+                    return isActive && (hasAllocationThisMonth || hasAgedUnspentAllocation);
                 })
                 .map((subcategory) => ({ ...subcategory, category_name: category.name }))
         }))
@@ -176,14 +194,24 @@ export default function Expenditure() {
                             <div className="subcategory-list">
                                 {category.subcategories.map((subcategory) => {
                                     const allocations = allocationsBySubcategory[String(subcategory.id)] || [];
-                                    const hasAvailableAllocation = allocations.some((allocation) => Number(allocation.remaining_amount) > 0);
+                                    const currentMonthAllocations = currentMonthAllocationsBySubcategory[String(subcategory.id)] || [];
+                                    const hasUnspentAllocation = allocations.some(
+                                        (allocation) => allocation.unspent_warning === true
+                                    );
+                                    const hasAvailableAllocation = currentMonthAllocations.some((allocation) =>
+                                        allocation.is_spendable === true &&
+                                        Number(allocation.remaining_amount) > 0
+                                    );
                                     return (
-                                        <div className="subcategory-row" key={subcategory.id}>
+                                        <div className={`subcategory-row${hasUnspentAllocation ? " unspent-warning" : ""}`} key={subcategory.id}>
                                             <div className="subcategory-details">
                                                 <div className="subcategory-title">
-                                                    <span>{subcategory.name} {!subcategory.is_active && <em>(Archived)</em>}</span>
+                                                    <span>
+                                                        {subcategory.name} {!subcategory.is_active && <em>(Archived)</em>}
+                                                        {hasUnspentAllocation && <small className="subcategory-unspent-warning">Has unspent allocation</small>}
+                                                    </span>
                                                     {canModify && subcategory.is_active && (
-                                                        <button type="button" onClick={() => openExpenditureModal(subcategory, allocations)} disabled={!hasAvailableAllocation}>
+                                                        <button type="button" onClick={() => openExpenditureModal(subcategory, currentMonthAllocations)} disabled={!hasAvailableAllocation}>
                                                             Record Expenditure
                                                         </button>
                                                     )}
@@ -192,10 +220,12 @@ export default function Expenditure() {
                                                     <summary>View individual monthly allocations ({allocations.length})</summary>
                                                     <div className="allocation-history-list">
                                                         {allocations.map((allocation) => (
-                                                            <div className="allocation-history-row" key={allocation.id}>
+                                                            <div className={`allocation-history-row${allocation.unspent_warning ? " unspent-warning" : ""}`} key={allocation.id}>
                                                                 <span>
                                                                     {allocation.receipt_source || "Monthly receipt"} ({allocation.receipt_date || "Date unavailable"})
                                                                     <small>Allocated {allocation.allocation_date}</small>
+                                                                    {allocation.is_previous_year && <small style={{ color: "#b91c1c", fontWeight: 700 }}>Previous Year — Not Spendable</small>}
+                                                                    {allocation.unspent_warning && <small style={{ color: "#b45309", fontWeight: 700 }}>Unspent for over a month</small>}
                                                                 </span>
                                                                 <span>{peso(allocation.amount)} allocated</span>
                                                                 <span>{peso(allocation.expenditure_amount)} spent</span>
