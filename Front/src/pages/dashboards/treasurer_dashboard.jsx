@@ -3,8 +3,10 @@ import "../../styles/dashboard.css";
 import "../../styles/treasurer_dashboard.css";
 import DashboardChart from "../../components/dashboard_chart";
 import {
-    IconReceipt, IconBank,
-    StatCard, DashboardHero,
+    IconReceipt,
+    IconBank,
+    StatCard,
+    DashboardHero
 } from "../../components/dashboard_widgets";
 import { useTreasurerStats } from "../../custom_hooks/use_treasurer_stats";
 import RecentActivity from "../../components/recent_activity";
@@ -17,10 +19,10 @@ export default function TreasurerDashboard({ user }) {
     const [isModalOpen, setIsmodalOpen] = useState(false);
     const [selectedDeficitCategory, setSelectedDeficitCategory] = useState(null);
     const { stats, loading, error, refresh } = useTreasurerStats();
+
     const [activityType, setActivityType] = useState("revenue");
     const [hiddenCategories, setHiddenCategories] = useState({});
-    
-    const [budgetViewMode, setBudgetViewMode] = useState("cards"); 
+    const [budgetViewMode, setBudgetViewMode] = useState("cards");
 
     const toggleCategory = (id) => {
         setHiddenCategories(prev => ({
@@ -30,21 +32,29 @@ export default function TreasurerDashboard({ user }) {
     };
 
     const toggleAll = () => {
-        const allHidden = stats.categoryBalances.length > 0 && 
-                          stats.categoryBalances.every(c => hiddenCategories[c.id]);
+        const allHidden =
+            stats.categoryBalances.length > 0 &&
+            stats.categoryBalances.every(
+                category => hiddenCategories[category.id]
+            );
 
         if (allHidden) {
             setHiddenCategories({});
         } else {
             const allHiddenState = {};
-            stats.categoryBalances.forEach(c => allHiddenState[c.id] = true);
+
+            stats.categoryBalances.forEach(category => {
+                allHiddenState[category.id] = true;
+            });
+
             setHiddenCategories(allHiddenState);
         }
     };
-    
-    const selectedActivity = activityType === "revenue"
-        ? stats.recentActivity
-        : stats.recentExpenditures;
+
+    const selectedActivity =
+        activityType === "revenue"
+            ? stats.recentActivity
+            : stats.recentExpenditures;
 
     const getCategoryStatus = (percentage) => {
         if (percentage >= 75) return "Critical";
@@ -54,17 +64,29 @@ export default function TreasurerDashboard({ user }) {
     };
 
     const formatPeso = (n) =>
-        "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 });
+        "₱" + Number(n || 0).toLocaleString("en-PH", {
+            minimumFractionDigits: 2
+        });
+
+    const openDeficitModal = (category) => {
+        setSelectedDeficitCategory(category);
+        setIsmodalOpen(true);
+    };
 
     return (
         <div className="dashboard-page treasurer-view">
-            {error && <div className="alert alert-error">{error}</div>}
+            {error && (
+                <div className="alert alert-error">
+                    {error}
+                </div>
+            )}
+
             {isModalOpen && (
-                <BalanceModal 
-                    onClose={() => { 
-                        setIsmodalOpen(false); 
-                        setSelectedDeficitCategory(null); 
-                    }} 
+                <BalanceModal
+                    onClose={() => {
+                        setIsmodalOpen(false);
+                        setSelectedDeficitCategory(null);
+                    }}
                     category={selectedDeficitCategory}
                     formatPeso={formatPeso}
                 />
@@ -75,107 +97,128 @@ export default function TreasurerDashboard({ user }) {
                     <DashboardHero user={user} />
                 </div>
 
-                <RecentActivity activityType={activityType} refresh={refresh} loading={loading} selectedActivity={selectedActivity} setActivityType={setActivityType}/>
+                <RecentActivity
+                    activityType={activityType}
+                    refresh={refresh}
+                    loading={loading}
+                    selectedActivity={selectedActivity}
+                    setActivityType={setActivityType}
+                />
             </div>
 
             <section className="stat-grid">
                 <StatCard
                     Icon="₱"
                     label="Total Revenue"
-                    value={loading ? "…" : formatPeso(stats.totalRevenue)}
+                    value={
+                        loading
+                            ? "…"
+                            : formatPeso(stats.totalRevenue)
+                    }
                     trend="All time collection"
                     accent="green"
                 />
+
                 <StatCard
                     Icon="₱"
                     label="This Month"
-                    value={loading ? "…" : formatPeso(stats.revenueThisMonth)}
+                    value={
+                        loading
+                            ? "…"
+                            : formatPeso(stats.revenueThisMonth)
+                    }
                     trend="Current month"
                     accent="blue"
                 />
+
                 <StatCard
                     Icon={IconReceipt}
                     label="Total Records"
-                    value={loading ? "…" : stats.totalRecords}
+                    value={
+                        loading
+                            ? "…"
+                            : stats.totalRecords
+                    }
                     trend="All entries"
                     accent="purple"
                 />
+
                 <StatCard
                     Icon={IconBank}
                     label="This Month's Records"
-                    value={loading ? "…" : stats.recordsThisMonth}
+                    value={
+                        loading
+                            ? "…"
+                            : stats.recordsThisMonth
+                    }
                     trend="New entries"
                     accent="amber"
                 />
             </section>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "-0.5rem" }}>
-                <div className="view-toggle-group" style={{ display: "flex", gap: "0.25rem", background: "var(--card-bg, #f3f4f6)", padding: "4px", borderRadius: "8px" }}>
+            <div className="budget-view-section">
+                <div
+                    className="budget-view-toggle"
+                    role="group"
+                    aria-label="Budget balance display"
+                >
                     <button
                         type="button"
+                        className={
+                            budgetViewMode === "cards"
+                                ? "active"
+                                : ""
+                        }
+                        aria-pressed={budgetViewMode === "cards"}
                         onClick={() => setBudgetViewMode("cards")}
-                        className={`btn-subtle ${budgetViewMode === "cards" ? "active" : ""}`}
-                        style={{
-                            padding: "4px 10px",
-                            borderRadius: "6px",
-                            border: "none",
-                            background: budgetViewMode === "cards" ? "white" : "transparent",
-                            cursor: "pointer",
-                            fontWeight: budgetViewMode === "cards" ? "600" : "400",
-                            boxShadow: budgetViewMode === "cards" ? "0 1px 3px rgba(0,0,0,0.1)" : "none"
-                        }}
                     >
                         Numeric
                     </button>
+
                     <button
                         type="button"
+                        className={
+                            budgetViewMode === "stats"
+                                ? "active"
+                                : ""
+                        }
+                        aria-pressed={budgetViewMode === "stats"}
                         onClick={() => setBudgetViewMode("stats")}
-                        className={`btn-subtle ${budgetViewMode === "stats" ? "active" : ""}`}
-                        style={{
-                            padding: "4px 10px",
-                            borderRadius: "6px",
-                            border: "none",
-                            background: budgetViewMode === "stats" ? "white" : "transparent",
-                            cursor: "pointer",
-                            fontWeight: budgetViewMode === "stats" ? "600" : "400",
-                            boxShadow: budgetViewMode === "stats" ? "0 1px 3px rgba(0,0,0,0.1)" : "none"
-                        }}
                     >
                         Chart
                     </button>
                 </div>
+
+                {budgetViewMode === "cards" ? (
+                    <BudgetBalances
+                        loading={loading}
+                        stats={stats}
+                        getCategoryStatus={getCategoryStatus}
+                        hiddenCategories={hiddenCategories}
+                        toggleCategory={toggleCategory}
+                        toggleAll={toggleAll}
+                        formatPeso={formatPeso}
+                        onOpenDeficitModal={openDeficitModal}
+                    />
+                ) : (
+                    <BudgetBalancesChartCards
+                        loading={loading}
+                        stats={stats}
+                        hiddenCategories={hiddenCategories}
+                        toggleCategory={toggleCategory}
+                        toggleAll={toggleAll}
+                        formatPeso={formatPeso}
+                        onOpenDeficitModal={openDeficitModal}
+                    />
+                )}
             </div>
 
-            {budgetViewMode === "cards" ? (
-                <BudgetBalances 
-                    loading={loading} 
-                    stats={stats} 
-                    getCategoryStatus={getCategoryStatus} 
-                    hiddenCategories={hiddenCategories} 
-                    toggleCategory={toggleCategory} 
-                    toggleAll={toggleAll}
-                    formatPeso={formatPeso}
-                    onOpenDeficitModal={(category) => {
-                        setSelectedDeficitCategory(category);
-                        setIsmodalOpen(true);
-                    }} 
-                />
-            ) : (
-                <BudgetBalancesChartCards 
-                    loading={loading}
-                    stats={stats}
-                    hiddenCategories={hiddenCategories}
-                    toggleCategory={toggleCategory}
-                    toggleAll={toggleAll}
-                    formatPeso={formatPeso}
-                    onOpenDeficitModal={(category) => {
-                        setSelectedDeficitCategory(category);
-                        setIsmodalOpen(true);
-                    }}
-                />
-            )}
-
-            <AnnualBudgetReleaseSection stats={stats} loading={loading} formatPeso={formatPeso} isVisible={true} />
+            <AnnualBudgetReleaseSection
+                stats={stats}
+                loading={loading}
+                formatPeso={formatPeso}
+                isVisible={true}
+            />
 
             <DashboardChart />
         </div>

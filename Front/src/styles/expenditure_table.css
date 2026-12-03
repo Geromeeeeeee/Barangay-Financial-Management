@@ -1,0 +1,346 @@
+.expenditure-records-heading {
+    margin-bottom: 20px;
+}
+
+.expenditure-records-heading h2 {
+    margin: 0 0 5px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--card-info);
+    letter-spacing: -0.3px;
+}
+
+.expenditure-records-heading p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--card-label);
+}
+
+.expenditure-table-wrap {
+    --table-border: #e2e8f0;
+    --table-heading-bg: #f8fafc;
+    --table-row-bg: #ffffff;
+    --table-hover-bg: #f8fafc;
+    --table-total-bg: #f1f5f9;
+    --table-tag-bg: #f1f5f9;
+    --table-tag-text: #334155;
+    --table-accent: #047857;
+    --table-expense: #b91c1c;
+
+    width: 100%;
+    max-width: 100%;
+    margin-top: 18px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+    border: 1px solid var(--table-border);
+    border-radius: 10px;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.expenditure-page .expenditure-card .expenditure-table {
+    width: 100%;
+    min-width: 780px;
+    margin: 0;
+    border-collapse: collapse;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--card-info);
+    background: var(--table-row-bg);
+}
+
+.expenditure-page .expenditure-card .expenditure-table thead th {
+    padding: 13px 16px;
+    background: var(--table-heading-bg);
+    color: var(--card-label);
+    border-bottom: 1px solid var(--table-border);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.expenditure-page .expenditure-card .expenditure-table tbody td {
+    padding: 17px 16px;
+    background: var(--table-row-bg);
+    color: var(--card-info);
+    border-bottom: 1px solid var(--table-border);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    vertical-align: middle;
+    transition: background 0.15s ease;
+}
+
+.expenditure-page .expenditure-card .expenditure-table tbody tr:hover td {
+    background: var(--table-hover-bg);
+}
+
+.expenditure-page .expenditure-card .expenditure-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.expenditure-page .expenditure-card .expenditure-table .right {
+    text-align: right;
+}
+
+.expenditure-page .expenditure-card .expenditure-table .status-column {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.expenditure-page .expenditure-card .expenditure-table .expenditure-date-cell {
+    color: var(--card-label);
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.expenditure-page .expenditure-card .expenditure-table .expenditure-description-cell {
+    min-width: 130px;
+    max-width: 260px;
+    font-weight: 600;
+    color: var(--card-info);
+    overflow-wrap: anywhere;
+}
+
+.expenditure-fund-tag {
+    display: inline-block;
+    max-width: 220px;
+    padding: 5px 10px;
+    border: 1px solid var(--table-border);
+    border-radius: 6px;
+    background: var(--table-tag-bg);
+    color: var(--table-tag-text);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-transform: none;
+}
+
+.expenditure-page .expenditure-table .expenditure-document-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--table-border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--table-accent);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.expenditure-page .expenditure-table .expenditure-document-btn svg {
+    flex-shrink: 0;
+}
+
+.expenditure-page .expenditure-table .expenditure-document-btn:hover {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+.expenditure-page .expenditure-card .expenditure-table .expenditure-amount-cell {
+    color: var(--card-info);
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.expenditure-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.expenditure-status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.expenditure-status-verified {
+    background: #ecfdf5;
+    border-color: #bbf7d0;
+    color: #047857;
+}
+
+.expenditure-status-pending {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+}
+
+.expenditure-status-rejected {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.expenditure-page .expenditure-table .expenditure-review-btn {
+    padding: 7px 12px;
+    border: 1px solid #fcd34d;
+    border-radius: 7px;
+    background: #fffbeb;
+    color: #92400e;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.expenditure-page .expenditure-table .expenditure-review-btn:hover {
+    background: #fef3c7;
+}
+
+.expenditure-page .expenditure-card .expenditure-table tfoot .expenditure-total-row th,
+.expenditure-page .expenditure-card .expenditure-table tfoot .expenditure-total-row td {
+    padding: 19px 16px;
+    background: var(--table-total-bg);
+    border-top: 2px solid var(--table-border);
+    border-bottom: none;
+    vertical-align: middle;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.expenditure-total-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+}
+
+.expenditure-total-label strong {
+    color: var(--card-info);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.expenditure-total-label small {
+    color: var(--card-label);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+.expenditure-page .expenditure-card .expenditure-table tfoot .expenditure-total-amount {
+    color: var(--table-expense);
+    font-size: 1.08rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.expenditure-document-btn:focus-visible,
+.expenditure-review-btn:focus-visible {
+    outline: 2px solid var(--accent-color, #047857);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .expenditure-table-wrap {
+    --table-border: #334155;
+    --table-heading-bg: #151c24;
+    --table-row-bg: #1b2530;
+    --table-hover-bg: #25313e;
+    --table-total-bg: #151c24;
+    --table-tag-bg: #25313e;
+    --table-tag-text: #cbd5e1;
+    --table-accent: #34d399;
+    --table-expense: #f87171;
+
+    scrollbar-color: #475569 transparent;
+}
+
+[data-theme="dark"] .expenditure-page .expenditure-table .expenditure-document-btn:hover {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.4);
+}
+
+[data-theme="dark"] .expenditure-status {
+    background: #25313e;
+    border-color: #475569;
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .expenditure-status-verified {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.25);
+    color: #34d399;
+}
+
+[data-theme="dark"] .expenditure-status-pending {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.25);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .expenditure-status-rejected {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.25);
+    color: #f87171;
+}
+
+[data-theme="dark"] .expenditure-page .expenditure-table .expenditure-review-btn {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .expenditure-page .expenditure-table .expenditure-review-btn:hover {
+    background: rgba(245, 158, 11, 0.2);
+}
+
+@media (max-width: 768px) {
+    .expenditure-records-heading {
+        margin-bottom: 16px;
+    }
+
+    .expenditure-page .expenditure-card .expenditure-table thead th {
+        padding: 12px;
+    }
+
+    .expenditure-page .expenditure-card .expenditure-table tbody td {
+        padding: 14px 12px;
+    }
+
+    .expenditure-page .expenditure-card .expenditure-table tfoot .expenditure-total-row th,
+    .expenditure-page .expenditure-card .expenditure-table tfoot .expenditure-total-row td {
+        padding: 16px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .expenditure-page .expenditure-card .expenditure-table tbody td,
+    .expenditure-document-btn,
+    .expenditure-review-btn {
+        transition: none;
+    }
+}

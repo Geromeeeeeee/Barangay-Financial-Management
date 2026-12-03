@@ -1,142 +1,597 @@
+:is(.revenue-modal-background, .expenditure-modal-background) {
+    position: fixed;
+    inset: 0;
+    z-index: 99999 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    font-family: "Inter", Arial, sans-serif;
+}
+
+body:has(> :is(.revenue-modal-background, .expenditure-modal-background)) {
+    overflow: hidden;
+}
+
+:is(.revenue-modal-background, .expenditure-modal-background)
+:is(.revenue-modal, .expenditure-modal) {
+    --modal-surface: #ffffff;
+    --modal-input: #f8fafc;
+    --modal-text: #0f172a;
+    --modal-label: #334155;
+    --modal-muted: #64748b;
+    --modal-border: #dbe3ec;
+    --modal-dashed: #cbd5e1;
+    --modal-hover: #f1f5f9;
+    --modal-accent: #047857;
+    --modal-scrollbar: #cbd5e1;
+    --modal-padding: 24px;
+
+    position: relative;
+    width: min(100%, 540px);
+    max-width: 100%;
+    max-height: min(85vh, calc(100vh - 48px));
+    max-height: min(85dvh, calc(100dvh - 48px));
+    min-height: 0;
+    margin: 0;
+    padding: var(--modal-padding);
+    box-sizing: border-box;
+    background: var(--modal-surface);
+    color: var(--modal-text);
+    border: 1px solid var(--modal-border);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    font-family: "Inter", Arial, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--modal-scrollbar) transparent;
+    scrollbar-gutter: stable;
+    color-scheme: light;
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(
+    input,
+    select,
+    textarea,
+    button,
+    label,
+    span,
+    p,
+    small,
+    strong,
+    h2,
+    h3,
+    h4,
+    a
+) {
+    font-family: inherit !important;
+}
+
+:is(.revenue-modal, .expenditure-modal) h2 {
+    margin: 0 0 18px;
+    color: var(--modal-text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.3px;
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(h3, h4) {
+    color: var(--modal-text);
+}
+
+:is(.revenue-modal, .expenditure-modal)::-webkit-scrollbar {
+    width: 6px;
+}
+
+:is(.revenue-modal, .expenditure-modal)::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+:is(.revenue-modal, .expenditure-modal)::-webkit-scrollbar-thumb {
+    background: var(--modal-scrollbar);
+    border-radius: 10px;
+}
+
+:is(.revenue-modal, .expenditure-modal)::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 0;
+    min-width: 0;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form) label,
+:is(.revenue-modal, .expenditure-modal) .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form) label > span,
+:is(.revenue-modal, .expenditure-modal) .form-group > span {
+    color: var(--modal-label);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+:is(.revenue-modal, .expenditure-modal) .muted {
+    color: var(--modal-muted);
+    font-size: 0.76rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form) label > small,
+:is(.revenue-modal, .expenditure-modal) .form-group > small {
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form)
+:is(input:not([type="file"]), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    box-sizing: border-box;
+    background-color: var(--modal-input);
+    color: var(--modal-text);
+    border: 1px solid var(--modal-border);
+    border-radius: 9px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form)
+:is(input, textarea)::placeholder {
+    color: var(--modal-muted);
+    opacity: 1;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form)
+:is(input:not([type="file"]), select, textarea):focus {
+    background-color: var(--modal-input);
+    color: var(--modal-text);
+    border-color: var(--modal-accent);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-form, .expenditure-form) select option {
+    background-color: var(--modal-input);
+    color: var(--modal-text);
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(input:not([type="file"]), select, textarea):disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-zone {
+    position: relative;
+    box-sizing: border-box;
+    background: var(--modal-input);
+    border: 2px dashed var(--modal-dashed);
+    border-radius: 10px;
+    transition: background 0.15s ease,
+                border-color 0.15s ease;
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-zone:hover {
+    background: var(--modal-hover);
+    border-color: var(--modal-accent);
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-zone.dragging {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: var(--modal-accent);
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-zone:focus-within {
+    border-color: var(--modal-accent);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-zone-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: var(--modal-muted);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-prompt p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-prompt strong {
+    color: var(--modal-accent);
+    font-weight: 600;
+}
+
+:is(.revenue-modal, .expenditure-modal) .drop-icon {
+    color: var(--modal-muted);
+}
+
+:is(.revenue-modal, .expenditure-modal)
+.drop-zone:has(input[type="file"]:disabled) {
+    cursor: not-allowed;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+.drop-zone:has(input[type="file"]:disabled):hover {
+    background: var(--modal-input);
+    border-color: var(--modal-dashed);
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(
+    .file-preview,
+    .selected-files-list li,
+    .file-item
+) {
+    box-sizing: border-box;
+    background: var(--modal-surface);
+    color: var(--modal-text);
+    border: 1px solid var(--modal-border);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(
+    .file-preview,
+    .selected-files-list li
+) {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(
+    .file-preview,
+    .selected-files-list li
+) > div:first-child {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+:is(.revenue-modal, .expenditure-modal) .file-name {
+    color: var(--modal-text);
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.4;
+}
+
+:is(.revenue-modal, .expenditure-modal) .file-meta {
+    color: var(--modal-muted);
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(
+    .file-preview,
+    .selected-files-list
+) .lucide-file-text {
+    color: var(--modal-muted);
+    stroke: currentColor;
+    flex-shrink: 0;
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(
+    .file-preview button,
+    .selected-files-list button
+) {
+    flex-shrink: 0;
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 5px;
+}
+
+:is(.revenue-modal, .expenditure-modal) :is(
+    .file-preview button,
+    .selected-files-list button
+):hover {
+    background: #fecaca;
+}
+
+:is(.revenue-modal, .expenditure-modal) .ocr-scanning-text {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #2563eb;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+:is(.revenue-modal, .expenditure-modal) .ocr-warning-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 12px 14px;
+    margin-top: 8px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+:is(.revenue-modal, .expenditure-modal) .ocr-warning-box strong {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: inherit;
+}
+
+:is(.revenue-modal, .expenditure-modal) .ocr-warning-box p {
+    margin: 4px 0 0;
+    color: inherit;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+:is(.revenue-modal, .expenditure-modal) .ocr-warning-box.matched {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #bbf7d0;
+}
+
+:is(.revenue-modal, .expenditure-modal) .ocr-warning-box.mismatch {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+:is(.revenue-modal, .expenditure-modal) .ocr-warning-box.unreadable {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-modal-error, .expenditure-modal-error) {
+    padding: 10px 14px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.expenditure-modal .expenditure-modal-success {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #bbf7d0;
+}
+
+.revenue-modal .revenue-allocation-section {
+    border-color: var(--modal-border);
+}
+
+.revenue-modal .revenue-allocation-header h4 {
+    color: var(--modal-text);
+}
+
+.revenue-modal .allocation-item {
+    background: var(--modal-input);
+    color: var(--modal-text);
+    border: 1px solid var(--modal-border);
+}
+
+.revenue-modal .btn-add-allocation {
+    background: #047857;
+    color: #ffffff;
+}
+
+.revenue-modal .btn-add-allocation:hover {
+    background: #065f46;
+}
+
+.revenue-modal .btn-remove-allocation {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.revenue-modal .btn-remove-allocation:hover {
+    background: #fee2e2;
+}
+
+.revenue-modal .file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px;
+}
+
+.revenue-modal .file-item .file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.revenue-modal .file-item > div:last-child:not(.file-info) {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.revenue-modal .file-item :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.revenue-modal .file-item .btn-view {
+    background: #047857;
+    color: #ffffff;
+}
+
+.revenue-modal .file-item .btn-view:hover {
+    background: #065f46;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.revenue-modal-actions, .expenditure-modal-actions) {
+    position: relative;
+    bottom: auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 16px 0 0;
+    background: var(--modal-surface);
+    border-top: 1px solid var(--modal-border);
+    flex-shrink: 0;
+}
+
+:is(.revenue-modal, .expenditure-modal)
+:is(.btn-cancel, .btn-save) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background 0.15s ease,
+                border-color 0.15s ease;
+}
+
+:is(.revenue-modal, .expenditure-modal) .btn-cancel {
+    background: var(--modal-input);
+    color: var(--modal-label);
+    border: 1px solid var(--modal-border);
+}
+
+:is(.revenue-modal, .expenditure-modal) .btn-cancel:hover:not(:disabled) {
+    background: var(--modal-hover);
+    color: var(--modal-text);
+}
+
+:is(.revenue-modal, .expenditure-modal) .btn-save {
+    background: #047857;
+    color: #ffffff;
+    border: 1px solid #047857;
+}
+
+:is(.revenue-modal, .expenditure-modal) .btn-save:hover:not(:disabled) {
+    background: #065f46;
+    border-color: #065f46;
+    filter: none;
+    transform: none;
+}
+
+:is(.revenue-modal, .expenditure-modal) .btn-save:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    border-color: #e2e8f0;
+    opacity: 1;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+    filter: none;
+}
+
+:is(.revenue-modal, .expenditure-modal) button:focus-visible {
+    outline: 2px solid var(--modal-accent);
+    outline-offset: 3px;
+}
+
 [data-theme="dark"] :is(
     .revenue-modal-background,
     .expenditure-modal-background
 ) {
-    background: rgba(5, 10, 18, 0.72);
+    background: rgba(5, 10, 18, 0.75);
 }
 
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) {
-    background: var(--card-background);
-    color: var(--card-info);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+[data-theme="dark"]
+:is(.revenue-modal-background, .expenditure-modal-background)
+:is(.revenue-modal, .expenditure-modal) {
+    --modal-surface: #1b2530;
+    --modal-input: #25313e;
+    --modal-text: #f1f5f9;
+    --modal-label: #cbd5e1;
+    --modal-muted: #94a3b8;
+    --modal-border: #334155;
+    --modal-dashed: #475569;
+    --modal-hover: #2d3947;
+    --modal-accent: #34d399;
+    --modal-scrollbar: #475569;
+
     color-scheme: dark;
-    scrollbar-width: thin;
-    scrollbar-color: #475569 transparent;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) h2 {
+[data-theme="dark"] :is(.revenue-modal, .expenditure-modal) select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--modal-input) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+    background-size: 16px 16px !important;
+    padding-right: 40px;
     color: #f1f5f9;
-}
-
-[data-theme="dark"] :is(
-    .revenue-form,
-    .expenditure-form
-) label > span,
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .form-group > span {
-    color: #cbd5e1;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .form-group small {
-    color: #94a3b8;
-}
-
-[data-theme="dark"] :is(
-    .revenue-form,
-    .expenditure-form
-) :is(input:not([type="file"]), select, textarea) {
-    box-sizing: border-box;
-    background-color: #25313e;
-    color: #f1f5f9;
-    border: 1.5px solid #475569;
-    border-radius: 10px;
-    outline: none;
-}
-
-[data-theme="dark"] :is(
-    .revenue-form,
-    .expenditure-form
-) :is(input, textarea)::placeholder {
-    color: #94a3b8;
-    opacity: 1;
-}
-
-[data-theme="dark"] :is(
-    .revenue-form,
-    .expenditure-form
-) :is(input:not([type="file"]), select, textarea):focus {
-    background-color: #25313e;
-    color: #f1f5f9;
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
-}
-
-[data-theme="dark"] :is(
-    .revenue-form,
-    .expenditure-form
-) select option {
-    background-color: #25313e;
-    color: #f1f5f9;
-}
-
-[data-theme="dark"] .revenue-form select {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .drop-zone {
-    background: #151c24;
-    border: 2px dashed #475569;
-    border-radius: 10px;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .drop-zone:hover {
-    background: #1e2935;
-    border-color: #10b981;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .drop-zone.dragging {
-    background: rgba(16, 185, 129, 0.08);
-    border-color: #10b981;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .drop-zone:focus-within {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .drop-prompt {
-    color: #94a3b8;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .drop-prompt strong {
-    color: #34d399;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .drop-icon {
-    color: #94a3b8;
 }
 
 [data-theme="dark"] :is(
@@ -147,37 +602,8 @@
     .selected-files-list li,
     .file-item
 ) {
-    background: #25313e;
-    color: #e2e8f0;
-    border: 1px solid #475569;
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .file-name {
-    color: #f1f5f9;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .file-meta {
-    color: #94a3b8;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) :is(
-    .file-preview,
-    .selected-files-list
-) .lucide-file-text {
-    color: #94a3b8;
-    stroke: currentColor;
-    flex-shrink: 0;
+    background: var(--modal-input);
+    border-color: #475569;
 }
 
 [data-theme="dark"] :is(
@@ -189,7 +615,6 @@
 ) {
     background: rgba(248, 113, 113, 0.12);
     color: #f87171;
-    flex-shrink: 0;
 }
 
 [data-theme="dark"] :is(
@@ -215,7 +640,7 @@
 ) .ocr-warning-box.matched {
     background: rgba(16, 185, 129, 0.10);
     color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-color: rgba(16, 185, 129, 0.35);
 }
 
 [data-theme="dark"] :is(
@@ -233,22 +658,25 @@
 ) .ocr-warning-box.unreadable {
     background: rgba(245, 158, 11, 0.10);
     color: #fcd34d;
-    border: 1px solid rgba(245, 158, 11, 0.30);
+    border-color: rgba(245, 158, 11, 0.30);
 }
 
 [data-theme="dark"] :is(
+    .revenue-modal,
+    .expenditure-modal
+) :is(
     .revenue-modal-error,
     .expenditure-modal-error
 ) {
     background: rgba(248, 113, 113, 0.10);
     color: #fca5a5;
-    border: 1px solid rgba(248, 113, 113, 0.30);
+    border-color: rgba(248, 113, 113, 0.30);
 }
 
-[data-theme="dark"] .expenditure-modal-success {
+[data-theme="dark"] .expenditure-modal .expenditure-modal-success {
     background: rgba(16, 185, 129, 0.10);
     color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.30);
+    border-color: rgba(16, 185, 129, 0.30);
 }
 
 [data-theme="dark"] .revenue-modal .revenue-total,
@@ -258,45 +686,14 @@
     border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
-[data-theme="dark"] .revenue-modal .revenue-allocation-section {
-    border-color: #475569;
-}
-
-[data-theme="dark"] .revenue-modal .revenue-allocation-header h4 {
-    color: #e2e8f0;
-}
-
-[data-theme="dark"] .revenue-modal .allocation-item {
-    background: #151c24;
-    border: 1px solid #334155;
-    color: #f1f5f9;
-}
-
-[data-theme="dark"] .revenue-modal .btn-add-allocation {
-    background: #047857;
-    color: #ffffff;
-}
-
-[data-theme="dark"] .revenue-modal .btn-add-allocation:hover {
-    background: #065f46;
-}
-
 [data-theme="dark"] .revenue-modal .btn-remove-allocation {
     background: rgba(248, 113, 113, 0.10);
     color: #f87171;
-    border: 1px solid rgba(248, 113, 113, 0.30);
+    border-color: rgba(248, 113, 113, 0.30);
 }
 
 [data-theme="dark"] .revenue-modal .btn-remove-allocation:hover {
     background: rgba(248, 113, 113, 0.20);
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal-actions,
-    .expenditure-modal-actions
-) {
-    border-top: 1px solid #334155;
-    padding-top: 18px;
 }
 
 [data-theme="dark"] :is(
@@ -305,8 +702,7 @@
 ) .btn-cancel {
     background: #25313e;
     color: #e2e8f0;
-    border: 1px solid #475569;
-    box-shadow: none;
+    border-color: #475569;
 }
 
 [data-theme="dark"] :is(
@@ -321,105 +717,31 @@
 [data-theme="dark"] :is(
     .revenue-modal,
     .expenditure-modal
-) .btn-save {
-    background: #047857;
-    color: #ffffff;
-    border: 1px solid #047857;
-    box-shadow: none;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) .btn-save:hover:not(:disabled) {
-    background: #065f46;
-    border-color: #065f46;
-    filter: none;
-    transform: none;
-}
-
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
 ) .btn-save:disabled {
     background: #334155;
     color: #94a3b8;
     border-color: #334155;
-    opacity: 1;
-    cursor: not-allowed;
-    box-shadow: none;
-    transform: none;
-    filter: none;
 }
 
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) button:focus-visible {
-    outline: 2px solid #10b981;
-    outline-offset: 3px;
-}
+@media (max-width: 600px) {
+    :is(.revenue-modal-background, .expenditure-modal-background) {
+        padding: 12px;
+    }
 
-[data-theme="dark"] :is(
-    .revenue-modal,
-    .expenditure-modal
-) :is(
-    input:not([type="file"]),
-    select,
-    textarea
-):disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
+    :is(.revenue-modal-background, .expenditure-modal-background)
+    :is(.revenue-modal, .expenditure-modal) {
+        --modal-padding: 18px;
 
-.revenue-modal .file-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px;
-}
+        width: 100%;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        border-radius: 12px;
+    }
 
-.revenue-modal .file-item .file-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.revenue-modal .file-item .file-name {
-    overflow-wrap: anywhere;
-    word-break: normal;
-    line-height: 1.4;
-}
-
-.revenue-modal .file-item > div:last-child:not(.file-info) {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    gap: 8px;
-}
-
-.revenue-modal .file-item :is(a, button) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    white-space: nowrap;
-    overflow-wrap: normal;
-    word-break: normal;
-    padding: 9px 14px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-[data-theme="dark"] .revenue-modal .file-item .btn-view {
-    background: #047857;
-    color: #ffffff;
-}
-
-[data-theme="dark"] .revenue-modal .file-item .btn-view:hover {
-    background: #065f46;
+    :is(.revenue-modal, .expenditure-modal) h2 {
+        font-size: 1.15rem;
+        margin-bottom: 14px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -432,14 +754,16 @@
     .revenue-modal .file-item > div:last-child:not(.file-info) {
         justify-content: flex-end;
     }
+
+    :is(.revenue-modal, .expenditure-modal)
+    :is(.revenue-modal-actions, .expenditure-modal-actions)
+    :is(.btn-cancel, .btn-save) {
+        flex: 1;
+    }
 }
-@media (max-width: 600px) {
-    [data-theme="dark"] :is(
-        .revenue-modal,
-        .expenditure-modal
-    ) {
-        box-sizing: border-box;
-        padding: 22px 18px;
-        max-height: 85vh;
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.revenue-modal, .expenditure-modal) * {
+        transition: none;
     }
 }

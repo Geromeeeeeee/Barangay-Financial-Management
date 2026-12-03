@@ -7,12 +7,16 @@ export default function useVerifyReceipt({
     setReceiptFile,
     setAmount,
     amount,
-    receiptFile
+    receiptFile,
+    documentType = "other"
 }) {
     const [scanResult, setScanResult] = useState(null);
     const scanId = useRef(0);
 
-    const handleReceiptChange = useCallback(async (file) => {
+    const handleReceiptChange = useCallback(async (
+        file,
+        selectedType = documentType
+    ) => {
         const currentScanId = ++scanId.current;
 
         setReceiptFile(file || null);
@@ -23,14 +27,29 @@ export default function useVerifyReceipt({
 
         if (!file) return;
 
+        if (!selectedType) {
+            setScanResult({
+                file,
+                documentType: selectedType,
+                detectedAmount: null,
+                detectedLabel: null,
+                reason: "missing_type"
+            });
+
+            setOcrStatus("unreadable");
+            return;
+        }
+
         const isImage =
-            file.type.startsWith("image/") ||
+            String(file.type || "").startsWith("image/") ||
             (!file.type && /\.(jpg|jpeg|png)$/i.test(file.name));
 
         if (!isImage) {
             setScanResult({
                 file,
+                documentType: selectedType,
                 detectedAmount: null,
+                detectedLabel: null,
                 reason: "unsupported"
             });
 
@@ -43,8 +62,12 @@ export default function useVerifyReceipt({
 
             const {
                 likelyTotal,
-                ambiguous
-            } = await scanReceiptImage(file);
+                ambiguous,
+                detectedLabel
+            } = await scanReceiptImage(
+                file,
+                selectedType
+            );
 
             if (currentScanId !== scanId.current) return;
 
@@ -58,7 +81,9 @@ export default function useVerifyReceipt({
             ) {
                 setScanResult({
                     file,
+                    documentType: selectedType,
                     detectedAmount: null,
+                    detectedLabel: null,
                     reason: ambiguous
                         ? "ambiguous"
                         : "unreadable"
@@ -72,7 +97,9 @@ export default function useVerifyReceipt({
 
             setScanResult({
                 file,
+                documentType: selectedType,
                 detectedAmount: Number(rawAmount),
+                detectedLabel: detectedLabel || null,
                 reason: null
             });
 
@@ -86,7 +113,9 @@ export default function useVerifyReceipt({
 
             setScanResult({
                 file,
+                documentType: selectedType,
                 detectedAmount: null,
+                detectedLabel: null,
                 reason: "unreadable"
             });
 
@@ -99,6 +128,7 @@ export default function useVerifyReceipt({
         }
 
     }, [
+        documentType,
         setReceiptFile,
         setAmount,
         setOcrStatus,
@@ -113,7 +143,8 @@ export default function useVerifyReceipt({
 
         if (
             !scanResult ||
-            scanResult.file !== receiptFile
+            scanResult.file !== receiptFile ||
+            scanResult.documentType !== documentType
         ) {
             return;
         }
@@ -138,6 +169,7 @@ export default function useVerifyReceipt({
     }, [
         amount,
         receiptFile,
+        documentType,
         scanResult,
         setOcrStatus
     ]);
@@ -149,13 +181,15 @@ export default function useVerifyReceipt({
     }, []);
 
     const currentResult =
-        scanResult?.file === receiptFile
+        scanResult?.file === receiptFile &&
+        scanResult?.documentType === documentType
             ? scanResult
             : null;
 
     return {
         handleReceiptChange,
         detectedAmount: currentResult?.detectedAmount ?? null,
+        detectedLabel: currentResult?.detectedLabel ?? null,
         scanReason: currentResult?.reason ?? null
     };
 }

@@ -1,0 +1,421 @@
+.revenue-page .revenue-sub {
+    color: var(--card-label);
+}
+
+.revenue-page .revenue-open-btn {
+    background: #047857;
+    color: #ffffff;
+    border: 1px solid #047857;
+    font-weight: 600;
+}
+
+.revenue-page .revenue-open-btn:hover {
+    background: #065f46;
+    border-color: #065f46;
+}
+
+.revenue-records-heading {
+    margin-bottom: 20px;
+}
+
+.revenue-records-heading h2 {
+    margin: 0 0 5px;
+    color: var(--card-info);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.revenue-records-heading p {
+    margin: 0;
+    color: var(--card-label);
+    font-size: 0.82rem;
+}
+
+.revenue-page .revenue-card {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.revenue-table-wrap {
+    --table-border: #e2e8f0;
+    --table-heading-bg: #f8fafc;
+    --table-row-bg: #ffffff;
+    --table-hover-bg: #f8fafc;
+    --table-total-bg: #f1f5f9;
+    --table-tag-bg: #f1f5f9;
+    --table-tag-text: #475569;
+    --table-accent: #047857;
+
+    width: 100%;
+    max-width: 100%;
+    margin-top: 18px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+    border: 1px solid var(--table-border);
+    border-radius: 10px;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.revenue-page .revenue-card .revenue-table {
+    width: 100%;
+    min-width: 680px;
+    margin: 0;
+    border-collapse: collapse;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--card-info);
+    background: var(--table-row-bg);
+}
+
+.revenue-page .revenue-card .revenue-table thead th {
+    padding: 13px 16px;
+    background: var(--table-heading-bg);
+    color: var(--card-label);
+    border-bottom: 1px solid var(--table-border);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.revenue-page .revenue-card .revenue-table tbody td {
+    padding: 17px 16px;
+    background: var(--table-row-bg);
+    color: var(--card-info);
+    border-bottom: 1px solid var(--table-border);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    vertical-align: middle;
+    transition: background 0.15s ease;
+}
+
+.revenue-page .revenue-card .revenue-table tbody tr:hover td {
+    background: var(--table-hover-bg);
+}
+
+.revenue-page .revenue-card .revenue-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.revenue-page .revenue-card .revenue-table .right {
+    text-align: right;
+}
+
+.revenue-page .revenue-card .revenue-table .status-column,
+.revenue-page .revenue-card .revenue-table .actions-column {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.revenue-page .revenue-card .revenue-table .revenue-date-cell {
+    color: var(--card-label);
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.revenue-particulars {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 120px;
+}
+
+.revenue-particulars strong {
+    color: var(--card-info);
+    font-size: 0.85rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.revenue-record-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1px solid var(--table-border);
+    border-radius: 5px;
+    background: var(--table-tag-bg);
+    color: var(--table-tag-text);
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.revenue-page .revenue-table .revenue-document-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--table-border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--table-accent);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.revenue-page .revenue-table .revenue-document-btn svg {
+    flex-shrink: 0;
+}
+
+.revenue-page .revenue-table .revenue-document-btn:hover {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+.revenue-page .revenue-card .revenue-table .revenue-amount-cell {
+    color: var(--card-info);
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.revenue-page .revenue-table .revenue-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border: 1px solid #047857;
+    border-radius: 7px;
+    background: #047857;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.revenue-page .revenue-table .revenue-action-btn:hover {
+    background: #065f46;
+    border-color: #065f46;
+}
+
+.revenue-page .revenue-table .revenue-action-btn.view-only {
+    background: var(--table-tag-bg);
+    border-color: var(--table-border);
+    color: var(--table-tag-text);
+}
+
+.revenue-page .revenue-table .revenue-action-btn.view-only:hover {
+    background: var(--table-hover-bg);
+    border-color: var(--table-accent);
+    color: var(--table-accent);
+}
+
+.revenue-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.revenue-status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.revenue-status-verified {
+    background: #ecfdf5;
+    border-color: #bbf7d0;
+    color: #047857;
+}
+
+.revenue-status-pending {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+}
+
+.revenue-status-rejected {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.revenue-page .revenue-table .revenue-review-btn {
+    padding: 7px 12px;
+    border: 1px solid #fcd34d;
+    border-radius: 7px;
+    background: #fffbeb;
+    color: #92400e;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.revenue-page .revenue-table .revenue-review-btn:hover {
+    background: #fef3c7;
+}
+
+.revenue-page .revenue-card .revenue-table tfoot .revenue-total-row th,
+.revenue-page .revenue-card .revenue-table tfoot .revenue-total-row td {
+    padding: 19px 16px;
+    background: var(--table-total-bg);
+    border-top: 2px solid var(--table-border);
+    border-bottom: none;
+    vertical-align: middle;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.revenue-total-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+}
+
+.revenue-total-label strong {
+    color: var(--card-info);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.revenue-total-label small {
+    color: var(--card-label);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+.revenue-page .revenue-card .revenue-table tfoot .revenue-total-amount {
+    color: var(--table-accent);
+    font-size: 1.08rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.revenue-page :is(
+    .revenue-open-btn,
+    .revenue-document-btn,
+    .revenue-action-btn,
+    .revenue-review-btn
+):focus-visible {
+    outline: 2px solid var(--accent-color, #047857);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .revenue-table-wrap {
+    --table-border: #334155;
+    --table-heading-bg: #151c24;
+    --table-row-bg: #1b2530;
+    --table-hover-bg: #25313e;
+    --table-total-bg: #151c24;
+    --table-tag-bg: #25313e;
+    --table-tag-text: #cbd5e1;
+    --table-accent: #34d399;
+
+    scrollbar-color: #475569 transparent;
+}
+
+[data-theme="dark"] .revenue-page .revenue-open-btn,
+[data-theme="dark"] .revenue-page .revenue-table .revenue-action-btn:not(.view-only) {
+    background: #047857;
+    color: #ffffff;
+    border-color: #059669;
+}
+
+[data-theme="dark"] .revenue-page .revenue-open-btn:hover,
+[data-theme="dark"] .revenue-page .revenue-table .revenue-action-btn:not(.view-only):hover {
+    background: #065f46;
+    border-color: #10b981;
+}
+
+[data-theme="dark"] .revenue-page .revenue-table .revenue-document-btn:hover {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.4);
+}
+
+[data-theme="dark"] .revenue-status {
+    background: #25313e;
+    border-color: #475569;
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .revenue-status-verified {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.25);
+    color: #34d399;
+}
+
+[data-theme="dark"] .revenue-status-pending {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.25);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .revenue-status-rejected {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.25);
+    color: #f87171;
+}
+
+[data-theme="dark"] .revenue-page .revenue-table .revenue-review-btn {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .revenue-page .revenue-table .revenue-review-btn:hover {
+    background: rgba(245, 158, 11, 0.2);
+}
+
+@media (max-width: 768px) {
+    .revenue-records-heading {
+        margin-bottom: 16px;
+    }
+
+    .revenue-page .revenue-card .revenue-table thead th {
+        padding: 12px;
+    }
+
+    .revenue-page .revenue-card .revenue-table tbody td {
+        padding: 14px 12px;
+    }
+
+    .revenue-page .revenue-card .revenue-table tfoot .revenue-total-row th,
+    .revenue-page .revenue-card .revenue-table tfoot .revenue-total-row td {
+        padding: 16px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .revenue-page .revenue-card .revenue-table tbody td,
+    .revenue-page .revenue-document-btn,
+    .revenue-page .revenue-action-btn,
+    .revenue-page .revenue-review-btn {
+        transition: none;
+    }
+}

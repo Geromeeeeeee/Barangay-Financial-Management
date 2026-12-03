@@ -1,40 +1,51 @@
 <?php
-// Load Composer autoloader
+
 require_once __DIR__ . '/vendor/autoload.php';
 
-// Load the .env file from the Back directory
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
-// ===== CORS =====
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
 if ($origin && preg_match('#^http://localhost(:\d+)?$#', $origin)) {
     header("Access-Control-Allow-Origin: $origin");
     header("Access-Control-Allow-Credentials: true");
+    header("Vary: Origin");
 }
 
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS, PUT, PATCH, DELETE");
-header("Content-Type: application/json");
+header("Content-Type: application/json; charset=UTF-8");
+header("X-Content-Type-Options: nosniff");
 
-// Handle preflight
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// ===== DATABASE =====
-$server   = "localhost";
+$server = "localhost";
 $username = "root";
 $password = "";
-$dbname   = "capstone_db";
-$charset  = "utf8mb4";
+$dbname = "capstone_db";
+$charset = "utf8mb4";
 
 try {
     $dsn = "mysql:host=$server;dbname=$dbname;charset=$charset";
-    $pdo = new PDO($dsn, $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+    $pdo = new PDO($dsn, $username, $password, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_EMULATE_PREPARES => false
+    ]);
+
 } catch (PDOException $e) {
-    echo "Connection Failed: " . $e->getMessage();
+    error_log("Database connection error: " . $e->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Unable to connect to the database.'
+    ]);
+
+    exit();
 }

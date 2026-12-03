@@ -1,78 +1,63 @@
-:root{
-    /*General font colors*/
-    --text-color:#0f172ad0;
+:root {
+    color-scheme: light;
 
-    /*Card information colors*/
+    --text-color: #0f172ad0;
+
     --card-label: #64748b;
     --card-info: #0f172a;
-    /*General card color*/
     --card-background: #ffffff;
 
-    /*Container colors*/
-    --container-background:#fefefe;
-    --container-header:#0f172a; 
+    --container-background: #fefefe;
+    --container-header: #0f172a;
 
-    /*Parent container color*/
-    --parent-container-background:#efefef;
+    --parent-container-background: #efefef;
 
-    /*Buttons*/
-    --button-neutral:#f8fafc;
-    --button-add:#2563eb;
-    --button-red:#dc2626;
-    --button-green:#16a34a;
+    --button-neutral: #f8fafc;
+    --button-add: #2563eb;
+    --button-red: #dc2626;
+    --button-green: #16a34a;
 
-    /*Hovers and Actives*/
-    --hover-color:#eff6ff;
+    --hover-color: #eff6ff;
 
-    /*Warnings*/
     --warning-text: #b45309;
     --warning-bg: #fef3c7;
     --warning-border: #fcd34d;
     --warning-accent: #d97706;
 }
 
-[data-theme="dark"]{
-    /*General font colors*/
-    --text-color:#F1F5F9;
+[data-theme="dark"] {
+    color-scheme: dark;
 
-    /*Card information colors*/
-    --card-label: #94A3B8;
-    --card-info: #F1F5F9;
-    /*General card color*/
-    --card-background: #1B2530;
+    --text-color: #f1f5f9;
 
-    /*Container colors*/
-    --container-background:#151C24;
-    --container-header:#F1F5F9;
+    --card-label: #94a3b8;
+    --card-info: #f1f5f9;
+    --card-background: #1b2530;
 
-    /*Parent container color*/
-    --parent-container-background:#0F1419;
-    
-    /*Buttons*/
-    --button-neutral: #25313E;
-    --button-add: #10B981;
-    --button-red: #F87171;
-    --button-green: #10B981;
+    --container-background: #151c24;
+    --container-header: #f1f5f9;
 
-    /*Hovers and Actives*/
-    --hover-color:rgba(255, 255, 255, 0.08);
+    --parent-container-background: #0f1419;
 
-    /*Warning Color*/
+    --button-neutral: #25313e;
+    --button-add: #10b981;
+    --button-red: #f87171;
+    --button-green: #10b981;
+
+    --hover-color: rgba(255, 255, 255, 0.08);
+
     --warning-text: #fbbf24;
     --warning-bg: rgba(245, 158, 11, 0.14);
     --warning-border: rgba(251, 191, 36, 0.35);
     --warning-accent: #f59e0b;
+
+    --border-color: #334155;
+    --accent-color: #10b981;
+    --elevated-surface: #25313e;
+    --warning-color: #f59e0b;
+    --danger-color: #f87171;
 }
 
-/* Theme colors only; original component geometry is preserved. */
-[data-theme="dark"] {
-    color-scheme: dark;
-    --border-color: #334155;
-    --accent-color: #10B981;
-    --elevated-surface: #25313E;
-    --warning-color: #F59E0B;
-    --danger-color: #F87171;
-}
 .theme-toggle {
     display: inline-flex;
     align-items: center;
@@ -84,43 +69,263 @@
     background: var(--card-background);
     color: var(--card-info);
     cursor: pointer;
-    transition: background .15s ease;
+    transition: background 0.15s ease, color 0.15s ease;
 }
-.theme-toggle:hover { background: var(--elevated-surface, #f1f5f9); }
-.theme-toggle:focus-visible { outline: 3px solid var(--accent-color, #047857); outline-offset: 3px; }
-[data-theme="dark"] :focus-visible { outline: 3px solid var(--accent-color); outline-offset: 3px; }
+
+.theme-toggle:hover {
+    background: var(--elevated-surface, #f1f5f9);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent-color, #047857);
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] :focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
 [data-theme="dark"] :is(input, select, textarea, option) {
     background-color: var(--elevated-surface);
     color: var(--card-info);
     border-color: var(--border-color);
 }
+
+[data-theme="dark"] :is(input, textarea)::placeholder {
+    color: var(--card-label);
+    opacity: 1;
+}
+
+[data-theme="dark"] :is(input, select, textarea):focus {
+    border-color: var(--accent-color);
+}
+
+[data-theme="dark"] input {
+    caret-color: var(--card-info);
+}
+
 [data-theme="dark"] :is(table, thead, tbody, tr, th, td):not(.report-document *) {
     background-color: var(--card-background);
     color: var(--card-info);
     border-color: var(--border-color);
 }
-[data-theme="dark"] :is(.topnav-header, .logout-modal, .notification-dropdown) {
+
+[data-theme="dark"] :is(
+    .topnav-header,
+    .logout-modal,
+    .notification-dropdown
+) {
     background: var(--container-background);
     color: var(--card-info);
     border-color: var(--border-color);
 }
-[data-theme="dark"] :is(.revenue-modal, .expenditure-modal, .modal-content, .filter-select, .pagination button, .notification-header, .notification-item, .settings-card, .recharts-default-tooltip) {
+
+[data-theme="dark"] :is(
+    .revenue-modal,
+    .expenditure-modal,
+    .modal-content,
+    .filter-select,
+    .pagination button,
+    .notification-header,
+    .notification-item,
+    .settings-card,
+    .recharts-default-tooltip
+) {
     background: var(--card-background) !important;
     color: var(--card-info) !important;
     border-color: var(--border-color) !important;
 }
-[data-theme="dark"] :is(.activity-title, .activity-meta, .notif-title, .notif-desc, .notification-header h3, .dash-card h2, .fund-value) { color: var(--card-info); }
-[data-theme="dark"] :is(.activity-time, .muted, .notif-time, .fund-label) { color: var(--card-label); }
-[data-theme="dark"] :is(.notification-btn, .user-avatar, .activity-toggle button) {
+
+[data-theme="dark"] :is(
+    .activity-title,
+    .activity-meta,
+    .notif-title,
+    .notif-desc,
+    .notification-header h3,
+    .dash-card h2,
+    .fund-value
+) {
+    color: var(--card-info);
+}
+
+[data-theme="dark"] :is(
+    .activity-time,
+    .muted,
+    .notif-time,
+    .fund-label
+) {
+    color: var(--card-label);
+}
+
+[data-theme="dark"] :is(
+    .notification-btn,
+    .user-avatar
+) {
     background: var(--card-background);
     color: var(--card-info);
     border-color: var(--border-color);
 }
-[data-theme="dark"] .activity-toggle button.active { background: var(--accent-color); color: #0F1419; }
-[data-theme="dark"] :is(.fund-progress-wrap, .annual-progress-track) { background: var(--border-color); }
-[data-theme="dark"] :is(.fund-progress-bar, .annual-progress-fill) { background: var(--accent-color); }
-[data-theme="dark"] .sidebar .nav-item { color: var(--card-label); }
-[data-theme="dark"] .sidebar .nav-item.active { color: var(--accent-color); background: var(--elevated-surface); }
-[data-theme="dark"] .recharts-cartesian-axis-tick text { fill: var(--card-label); }
-[data-theme="dark"] .recharts-cartesian-grid line { stroke: var(--border-color); }
-[data-theme="dark"] .fund-card img { filter: brightness(0) invert(1); }
+
+[data-theme="dark"] .activity-toggle {
+    border-top-color: var(--border-color);
+}
+
+[data-theme="dark"] .activity-toggle button {
+    background: var(--elevated-surface) !important;
+    color: var(--card-label) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: none;
+}
+
+[data-theme="dark"] .activity-toggle button:hover:not(.active):not(:disabled) {
+    background: #334155 !important;
+    color: var(--card-info) !important;
+}
+
+[data-theme="dark"] .activity-toggle button.active {
+    background: #047857 !important;
+    color: #ffffff !important;
+    border-color: #059669 !important;
+}
+
+[data-theme="dark"] .activity-toggle button.active:hover:not(:disabled) {
+    background: #065f46 !important;
+}
+
+[data-theme="dark"] .activity-toggle button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+[data-theme="dark"] .activity-list {
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .activity-list > li {
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .activity-row {
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .dash-card .dash-link {
+    color: #34d399;
+}
+
+[data-theme="dark"] .dash-card .dash-link:hover {
+    color: #6ee7b7;
+}
+
+[data-theme="dark"] .recent-revenue-list {
+    scrollbar-color: #475569 transparent;
+}
+
+[data-theme="dark"] .recent-revenue-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+[data-theme="dark"] .recent-revenue-list::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+[data-theme="dark"] .recent-revenue-list::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+[data-theme="dark"] .settings-card :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]),
+    select,
+    textarea
+) {
+    background-color: var(--elevated-surface) !important;
+    color: var(--card-info) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: none;
+}
+
+[data-theme="dark"] .settings-card :is(
+    input,
+    textarea
+)::placeholder {
+    color: var(--card-label) !important;
+    opacity: 1;
+}
+
+[data-theme="dark"] .settings-card :is(
+    input,
+    select,
+    textarea
+):focus {
+    border-color: var(--accent-color) !important;
+}
+
+[data-theme="dark"] .settings-card :is(
+    input,
+    select,
+    textarea
+):disabled {
+    background-color: var(--container-background) !important;
+    color: var(--card-label) !important;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+[data-theme="dark"] .settings-card input:-webkit-autofill,
+[data-theme="dark"] .settings-card input:-webkit-autofill:hover,
+[data-theme="dark"] .settings-card input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #25313e inset !important;
+    -webkit-text-fill-color: #f1f5f9 !important;
+    caret-color: #f1f5f9;
+}
+
+[data-theme="dark"] :is(
+    .fund-progress-wrap,
+    .annual-progress-track
+) {
+    background: var(--border-color);
+}
+
+[data-theme="dark"] :is(
+    .fund-progress-bar,
+    .annual-progress-fill
+) {
+    background: var(--accent-color);
+}
+
+[data-theme="dark"] .sidebar {
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .sidebar .nav-item {
+    color: var(--card-label);
+}
+
+[data-theme="dark"] .sidebar .nav-item:hover {
+    color: var(--card-info);
+    background: var(--hover-color);
+}
+
+[data-theme="dark"] .sidebar .nav-item.active {
+    color: var(--accent-color);
+    background: var(--elevated-surface);
+}
+
+[data-theme="dark"] .recharts-cartesian-axis-tick text {
+    fill: var(--card-label);
+}
+
+[data-theme="dark"] .recharts-cartesian-grid line {
+    stroke: var(--border-color);
+}
+
+[data-theme="dark"] .fund-card img {
+    filter: brightness(0) invert(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle {
+        transition: none;
+    }
+}

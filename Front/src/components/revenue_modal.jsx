@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import axios from "axios";
 import { UploadCloud, FileText, X, ScanLine } from "lucide-react";
 import { useToast } from "../context/toast_context";
@@ -8,6 +9,14 @@ import CurrencyInput from "./currency_input";
 import "../styles/revenue.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost/Capstone/Back/endpoints/";
+
+const documentTypes = [
+    { value: "official_receipt", label: "Official Receipt" },
+    { value: "bank_deposit_slip", label: "Bank Deposit Slip" },
+    { value: "electronic_payment_receipt", label: "Electronic Payment Receipt" },
+    { value: "fund_release_document", label: "Fund Release Document" },
+    { value: "other", label: "Others" }
+];
 
 const getManilaDate = () => {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -40,6 +49,7 @@ export default function Revenue_Modal({
 
     const [receiptFile, setReceiptFile] = useState(null);
     const [supportingFiles, setSupportingFiles] = useState([]);
+    const [documentType, setDocumentType] = useState("");
 
     const [amount, setAmount] = useState("");
     const [particular, setParticular] = useState("NTA");
@@ -61,6 +71,7 @@ export default function Revenue_Modal({
     const {
         handleReceiptChange,
         detectedAmount,
+        detectedLabel,
         scanReason
     } = useVerifyReceipt({
         setOcrStatus,
@@ -68,7 +79,8 @@ export default function Revenue_Modal({
         setReceiptFile,
         setAmount,
         amount,
-        receiptFile
+        receiptFile,
+        documentType
     });
 
     const monthlyReceiptExceedsBudget =
@@ -78,6 +90,29 @@ export default function Revenue_Modal({
 
     const handleRecordTypeChange = (event) => {
         setRecordType(event.target.value);
+    };
+
+    const handleDocumentTypeChange = (event) => {
+        const nextType = event.target.value;
+
+        setDocumentType(nextType);
+        setErrorMessage("");
+
+        if (receiptFile) {
+            handleReceiptChange(receiptFile, nextType);
+        }
+    };
+
+    const handleReceiptUpload = (file) => {
+        if (!documentType) {
+            setErrorMessage(
+                "Please select a document type before uploading a receipt."
+            );
+            return;
+        }
+
+        setErrorMessage("");
+        handleReceiptChange(file, documentType);
     };
 
     const handleSubmit = async (event) => {
@@ -108,6 +143,12 @@ export default function Revenue_Modal({
         );
 
         try {
+            if (!documentType) {
+                throw new Error(
+                    "Please select a document type."
+                );
+            }
+
             if (isScanning) {
                 throw new Error(
                     "Please allow the receipt scan to finish."
@@ -176,7 +217,7 @@ export default function Revenue_Modal({
         }
     };
 
-    return (
+    return createPortal(
         <div
             role="dialog"
             aria-modal="true"
@@ -252,6 +293,36 @@ export default function Revenue_Modal({
                             </label>
                         )}
 
+                    <label>
+                        <span>
+                            Document Type <small>(Required)</small>
+                        </span>
+
+                        <select
+                            value={documentType}
+                            onChange={handleDocumentTypeChange}
+                            disabled={loading}
+                            required
+                        >
+                            <option value="" disabled>
+                                Select document type
+                            </option>
+
+                            {documentTypes.map(type => (
+                                <option
+                                    key={type.value}
+                                    value={type.value}
+                                >
+                                    {type.label}
+                                </option>
+                            ))}
+                        </select>
+
+                        <small className="muted">
+                            Select the type of document to be scanned.
+                        </small>
+                    </label>
+
                     <div className="form-group">
                         <span>
                             {recordType === "monthly_receipt"
@@ -260,7 +331,9 @@ export default function Revenue_Modal({
                         </span>
 
                         <small className="muted">
-                            Upload the receipt to automatically extract the amount.
+                            {documentType
+                                ? "Upload the document to automatically extract the amount."
+                                : "Select a document type before uploading."}
                         </small>
 
                         <div
@@ -269,7 +342,10 @@ export default function Revenue_Modal({
                             }`}
                             onDragOver={event => {
                                 event.preventDefault();
-                                setIsDraggingReceipt(true);
+
+                                if (documentType && !loading) {
+                                    setIsDraggingReceipt(true);
+                                }
                             }}
                             onDragLeave={() =>
                                 setIsDraggingReceipt(false)
@@ -278,8 +354,11 @@ export default function Revenue_Modal({
                                 event.preventDefault();
                                 setIsDraggingReceipt(false);
 
-                                if (event.dataTransfer.files.length > 0) {
-                                    handleReceiptChange(
+                                if (
+                                    !loading &&
+                                    event.dataTransfer.files.length > 0
+                                ) {
+                                    handleReceiptUpload(
                                         event.dataTransfer.files[0]
                                     );
                                 }
@@ -287,8 +366,15 @@ export default function Revenue_Modal({
                         >
                             {!receiptFile && (
                                 <label
-                                    htmlFor="revenue-receipt-upload"
+                                    htmlFor={documentType && !loading
+                                        ? "revenue-receipt-upload"
+                                        : undefined}
                                     className="drop-zone-label"
+                                    style={{
+                                        cursor: documentType && !loading
+                                            ? "pointer"
+                                            : "not-allowed"
+                                    }}
                                 >
                                     <div className="drop-prompt">
                                         <UploadCloud
@@ -297,8 +383,14 @@ export default function Revenue_Modal({
                                         />
 
                                         <p>
-                                            Drag & drop receipt here or{" "}
-                                            <strong>browse</strong>
+                                            {documentType ? (
+                                                <>
+                                                    Drag & drop receipt here or{" "}
+                                                    <strong>browse</strong>
+                                                </>
+                                            ) : (
+                                                "Select a document type first"
+                                            )}
                                         </p>
                                     </div>
                                 </label>
@@ -324,6 +416,7 @@ export default function Revenue_Modal({
                                     <button
                                         type="button"
                                         aria-label="Remove receipt"
+                                        disabled={loading}
                                         onClick={() =>
                                             handleReceiptChange(null)
                                         }
@@ -338,12 +431,13 @@ export default function Revenue_Modal({
                                 accept=".jpg,.jpeg,.png,.pdf"
                                 className="file-input-hidden"
                                 id="revenue-receipt-upload"
+                                disabled={!documentType || loading}
                                 onChange={event => {
                                     const file = event.target.files[0];
                                     event.target.value = "";
 
                                     if (file) {
-                                        handleReceiptChange(file);
+                                        handleReceiptUpload(file);
                                     }
                                 }}
                             />
@@ -352,19 +446,27 @@ export default function Revenue_Modal({
                         {isScanning && (
                             <div className="ocr-scanning-text">
                                 <ScanLine size={16} />
-                                Extracting amount from receipt...
+                                Extracting amount from document...
                             </div>
                         )}
 
                         {!isScanning && ocrStatus === "matched" && (
                             <div className="ocr-warning-box matched">
-                                <strong>
-                                    Amount successfully extracted
-                                </strong>
+                                <div>
+                                    <strong>
+                                        Amount successfully extracted
+                                    </strong>
 
-                                <p style={{ margin: "4px 0 0" }}>
-                                    Detected amount: {peso(detectedAmount)}
-                                </p>
+                                    <p style={{ margin: "4px 0 0" }}>
+                                        Detected amount: {peso(detectedAmount)}
+                                    </p>
+
+                                    {detectedLabel && (
+                                        <p style={{ margin: "4px 0 0" }}>
+                                            Detected label: {detectedLabel}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                         )}
 
@@ -391,8 +493,8 @@ export default function Revenue_Modal({
                                         {scanReason === "unsupported"
                                             ? "Automatic scanning supports JPG and PNG receipts. Upload an image or enter the amount manually."
                                             : scanReason === "ambiguous"
-                                                ? "Multiple possible totals were detected. Please review the receipt and enter the correct amount."
-                                                : "The receipt total could not be identified. Upload a clearer image or enter the amount manually."}
+                                                ? "Multiple possible totals were detected. Please review the document and enter the correct amount."
+                                                : "The document total could not be identified. Upload a clearer image or enter the amount manually."}
                                     </p>
 
                                     <p style={{ margin: "4px 0 0" }}>
@@ -581,6 +683,7 @@ export default function Revenue_Modal({
                             disabled={
                                 loading ||
                                 isScanning ||
+                                !documentType ||
                                 monthlyReceiptExceedsBudget
                             }
                         >
@@ -589,6 +692,7 @@ export default function Revenue_Modal({
                     </div>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }

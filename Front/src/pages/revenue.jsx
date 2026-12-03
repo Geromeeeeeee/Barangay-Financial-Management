@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Paperclip } from 'lucide-react'
 import BackButton from '../components/back_button'
 import Revenue_Modal from '../components/revenue_modal'
 import FileListModal from '../components/file_list_modal'
@@ -14,6 +15,7 @@ import CurrencyInput from '../components/currency_input'
 import { useToast } from '../context/toast_context'
 import '../styles/revenue.css'
 import '../styles/expenditure.css'
+import '../styles/revenue_table.css'
 import axios from 'axios'
 
 const getManilaDate = () => {
@@ -62,7 +64,8 @@ export default function Revenue() {
         import.meta.env.VITE_API_URL ||
         "http://localhost/Capstone/Back/endpoints/"
 
-    const canRecord = isTreasurer || isSkChair
+    const canRecord = isTreasurer
+    const canAllocate = isTreasurer || isSkChair
 
     const skFilteredRevenues = isSK
         ? revenues.filter(r =>
@@ -89,6 +92,17 @@ export default function Revenue() {
         setIsModalOpen(open)
 
         if (!open) refetch()
+    }
+
+    const renderStatus = (value) => {
+        const status = String(value || 'unknown').toLowerCase()
+
+        return (
+            <span className={`revenue-status revenue-status-${status}`}>
+                <span className="revenue-status-dot" />
+                {status.charAt(0).toUpperCase() + status.slice(1)}
+            </span>
+        )
     }
 
     return (
@@ -126,6 +140,14 @@ export default function Revenue() {
             )}
 
             <div className="revenue-card">
+                <div className="revenue-records-heading">
+                    <h2>Revenue Records</h2>
+
+                    <p>
+                        Annual approved budgets and monthly fund receipts
+                    </p>
+                </div>
+
                 <Filter
                     filters={filters}
                     updateFilter={updateFilter}
@@ -150,186 +172,190 @@ export default function Revenue() {
 
                 {!loading && skFilteredRevenues.length > 0 && (
                     <>
-                        <table className="revenue-table">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Particulars</th>
-                                    <th>Supporting Document</th>
-                                    <th className="right">Amount</th>
-
-                                    {isAdmin && (
-                                        <th className="right">
-                                            Status
+                        <div className="revenue-table-wrap">
+                            <table className="revenue-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">
+                                            Date
                                         </th>
-                                    )}
 
-                                    {(isTreasurer || isSkChair) && (
-                                        <th className="right">
-                                            Actions
+                                        <th scope="col">
+                                            Particulars
                                         </th>
-                                    )}
-                                </tr>
-                            </thead>
 
-                            <tbody>
-                                {displayedRecords.map(r => (
-                                    <tr key={r.id}>
-                                        <td className="muted">
-                                            {date(
-                                                r.receipt_date ||
-                                                r.created_at
-                                            )}
-                                        </td>
+                                        <th scope="col">
+                                            Supporting Documents
+                                        </th>
 
-                                        <td style={{ fontWeight: '500' }}>
-                                            {r.record_type === 'monthly_receipt' ? (
-                                                <>
-                                                    {r.source}{' '}
-
-                                                    <span
-                                                        style={{
-                                                            fontSize: '0.8rem',
-                                                            fontWeight: '400'
-                                                        }}
-                                                    >
-                                                        (Monthly receipt)
-                                                    </span>
-                                                </>
-                                            ) : (
-                                                r.source
-                                            )}
-                                        </td>
-
-                                        <td>
-                                            {r.attachment_count > 0 ? (
-                                                <button
-                                                    type="button"
-                                                    className="audit-file-link"
-                                                    onClick={() =>
-                                                        setViewFilesId(r.id)
-                                                    }
-                                                >
-                                                    📎 View document
-                                                    {Number(r.attachment_count) > 1
-                                                        ? `s (${r.attachment_count})`
-                                                        : ''}
-                                                </button>
-                                            ) : (
-                                                <span className="muted">
-                                                    —
-                                                </span>
-                                            )}
-                                        </td>
-
-                                        <td
-                                            className="right amount"
-                                            style={{ fontWeight: '600' }}
-                                        >
-                                            {peso(r.amount)}
-                                        </td>
+                                        <th scope="col" className="right">
+                                            Amount
+                                        </th>
 
                                         {isAdmin && (
-                                            <td className="right">
-                                                {r.status === 'pending' ? (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setReviewItem(r)
-                                                        }
-                                                        className="btn-primary"
-                                                        style={{
-                                                            padding: '6px 12px',
-                                                            fontSize: '0.75rem',
-                                                            background: '#f59e0b'
-                                                        }}
-                                                    >
-                                                        Review
-                                                    </button>
-                                                ) : (
-                                                    <span
-                                                        className={`audit-pill ${
-                                                            r.status === 'verified'
-                                                                ? 'pill-green'
-                                                                : 'pill-red'
-                                                        }`}
-                                                    >
-                                                        {(r.status || 'unknown')
-                                                            .charAt(0)
-                                                            .toUpperCase() +
-                                                            (r.status || 'unknown')
-                                                                .slice(1)}
-                                                    </span>
-                                                )}
-                                            </td>
+                                            <th
+                                                scope="col"
+                                                className="status-column"
+                                            >
+                                                Status
+                                            </th>
                                         )}
 
-                                        {(isTreasurer || isSkChair) && (
-                                            <td className="right">
-                                                {r.status === 'pending' ? (
-                                                    <span
-                                                        className="audit-pill"
-                                                        style={{
-                                                            background: '#fef3c7',
-                                                            color: '#b45309'
-                                                        }}
-                                                    >
-                                                        Pending
-                                                    </span>
-                                                ) : r.status === 'rejected' ? (
-                                                    <span className="audit-pill pill-red">
-                                                        Rejected
-                                                    </span>
-                                                ) : (
-                                                    (isTreasurer || isSkChair) &&
-                                                    r.record_type === 'monthly_receipt' && (
-                                                        <button
-                                                            type="button"
-                                                            className="btn-primary"
-                                                            style={{
-                                                                padding: '6px 12px',
-                                                                fontSize: '0.75rem',
-                                                                background: '#eff6ff',
-                                                                color: '#1e40af',
-                                                                border: '1px solid #bfdbfe'
-                                                            }}
-                                                            onClick={() =>
-                                                                setAllocationReceipt(r)
-                                                            }
-                                                        >
-                                                            {Number(r.remaining_amount) <= 0
-                                                                ? 'View Allocations'
-                                                                : 'Allocate Funds'}
-                                                        </button>
-                                                    )
-                                                )}
-                                            </td>
+                                        {canAllocate && (
+                                            <th
+                                                scope="col"
+                                                className="actions-column"
+                                            >
+                                                Actions
+                                            </th>
                                         )}
                                     </tr>
-                                ))}
-                            </tbody>
+                                </thead>
 
-                            <tfoot>
-                                <tr>
-                                    <td
-                                        colSpan={4}
-                                        className="right"
-                                        style={{ fontWeight: '700' }}
-                                    >
-                                        Page Total ({displayedRecords.length} shown)
-                                    </td>
+                                <tbody>
+                                    {displayedRecords.map(r => {
+                                        const status = String(
+                                            r.status || 'unknown'
+                                        ).toLowerCase()
 
-                                    <td
-                                        className="right amount"
-                                        style={{ fontWeight: '700' }}
-                                    >
-                                        {peso(displayedTotal)}
-                                    </td>
+                                        const attachmentCount =
+                                            Number(r.attachment_count) || 0
 
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                                        const isMonthlyReceipt =
+                                            r.record_type === 'monthly_receipt'
+
+                                        const isFullyAllocated =
+                                            Number(r.remaining_amount) <= 0
+
+                                        return (
+                                            <tr key={r.id}>
+                                                <td className="revenue-date-cell">
+                                                    {date(
+                                                        r.receipt_date ||
+                                                        r.created_at
+                                                    )}
+                                                </td>
+
+                                                <td>
+                                                    <div className="revenue-particulars">
+                                                        <strong>
+                                                            {r.source}
+                                                        </strong>
+
+                                                        {isMonthlyReceipt && (
+                                                            <span className="revenue-record-tag">
+                                                                Monthly receipt
+                                                            </span>
+                                                        )}
+
+                                                        {r.record_type === 'annual_budget' && (
+                                                            <span className="revenue-record-tag">
+                                                                Annual budget
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </td>
+
+                                                <td>
+                                                    {attachmentCount > 0 ? (
+                                                        <button
+                                                            type="button"
+                                                            className="revenue-document-btn"
+                                                            onClick={() =>
+                                                                setViewFilesId(r.id)
+                                                            }
+                                                        >
+                                                            <Paperclip size={14} />
+
+                                                            <span>
+                                                                {attachmentCount === 1
+                                                                    ? 'View document'
+                                                                    : `View documents (${attachmentCount})`}
+                                                            </span>
+                                                        </button>
+                                                    ) : (
+                                                        <span className="muted">
+                                                            —
+                                                        </span>
+                                                    )}
+                                                </td>
+
+                                                <td className="right revenue-amount-cell">
+                                                    {peso(r.amount)}
+                                                </td>
+
+                                                {isAdmin && (
+                                                    <td className="status-column">
+                                                        {status === 'pending' ? (
+                                                            <button
+                                                                type="button"
+                                                                className="revenue-review-btn"
+                                                                onClick={() =>
+                                                                    setReviewItem(r)
+                                                                }
+                                                            >
+                                                                Review
+                                                            </button>
+                                                        ) : (
+                                                            renderStatus(status)
+                                                        )}
+                                                    </td>
+                                                )}
+
+                                                {canAllocate && (
+                                                    <td className="actions-column">
+                                                        {status === 'pending' ||
+                                                        status === 'rejected' ? (
+                                                            renderStatus(status)
+                                                        ) : isMonthlyReceipt ? (
+                                                            <button
+                                                                type="button"
+                                                                className={`revenue-action-btn${isFullyAllocated ? ' view-only' : ''}`}
+                                                                onClick={() =>
+                                                                    setAllocationReceipt(r)
+                                                                }
+                                                            >
+                                                                {isFullyAllocated
+                                                                    ? 'View Allocations'
+                                                                    : 'Allocate Funds'}
+                                                            </button>
+                                                        ) : (
+                                                            <span className="muted">
+                                                                —
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+
+                                <tfoot>
+                                    <tr className="revenue-total-row">
+                                        <th scope="row" colSpan={3}>
+                                            <div className="revenue-total-label">
+                                                <strong>
+                                                    Total Recorded Amount
+                                                </strong>
+
+                                                <small>
+                                                    {displayedRecords.length} record{displayedRecords.length !== 1 ? 's' : ''} on this page
+                                                </small>
+                                            </div>
+                                        </th>
+
+                                        <td className="right revenue-total-amount">
+                                            {peso(displayedTotal)}
+                                        </td>
+
+                                        {isAdmin && <td></td>}
+
+                                        {canAllocate && <td></td>}
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
 
                         <Pagination
                             setCurrentPage={setCurrentPage}
@@ -354,7 +380,7 @@ export default function Revenue() {
                 />
             )}
 
-            {allocationReceipt && (
+            {allocationReceipt && canAllocate && (
                 <ReceiptAllocationModal
                     receipt={allocationReceipt}
                     apiUrl={API_URL}
@@ -589,6 +615,7 @@ function ReceiptAllocationModal({
                 {history.length > 0 && (
                     <section className="receipt-allocation-history">
                         <h3>Individual monthly allocations</h3>
+
                         <div className="receipt-allocation-history-list">
                             {history.map(allocation => (
                                 <div
@@ -599,16 +626,29 @@ function ReceiptAllocationModal({
                                         <strong>
                                             {allocation.category_name} / {allocation.subcategory_name}
                                         </strong>
-                                        <small>Allocated {allocation.allocation_date}</small>
+
+                                        <small>
+                                            Allocated {allocation.allocation_date}
+                                        </small>
+
                                         {allocation.unspent_warning && (
                                             <small className="receipt-allocation-warning-label">
                                                 Unspent for over a month
                                             </small>
                                         )}
                                     </div>
-                                    <span>{pesoValue(allocation.amount)} allocated</span>
-                                    <span>{pesoValue(allocation.expenditure_amount)} spent</span>
-                                    <span>{pesoValue(allocation.remaining_amount)} remaining</span>
+
+                                    <span>
+                                        {pesoValue(allocation.amount)} allocated
+                                    </span>
+
+                                    <span>
+                                        {pesoValue(allocation.expenditure_amount)} spent
+                                    </span>
+
+                                    <span>
+                                        {pesoValue(allocation.remaining_amount)} remaining
+                                    </span>
                                 </div>
                             ))}
                         </div>

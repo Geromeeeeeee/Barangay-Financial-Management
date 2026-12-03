@@ -1,16 +1,34 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { UploadCloud, FileText, X, ScanLine } from "lucide-react";
 import "../styles/expenditure.css";
+import "../styles/expenditure_reserve.css";
 import useSubmitExpenditure from "../custom_hooks/use_submitExpenditure";
 import { useToast } from "../context/toast_context";
 import useVerifyReceipt from "../custom_hooks/use_verify_receipt";
 import CurrencyInput from "./currency_input";
+
+const documentTypes = [
+    { value: "official_receipt", label: "Official Receipt" },
+    { value: "sales_invoice", label: "Sales Invoice" },
+    { value: "disbursement_voucher", label: "Disbursement Voucher" },
+    { value: "electronic_payment_receipt", label: "Electronic Payment Receipt" },
+    { value: "other", label: "Others" }
+];
 
 const peso = (value) =>
     `₱${Number(value).toLocaleString("en-PH", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     })}`;
+
+const toCents = (value) => {
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? Math.round(number * 100)
+        : 0;
+};
 
 export default function ExpenditureModal({
     setIsModalOpen,
@@ -22,8 +40,11 @@ export default function ExpenditureModal({
 
     const [receiptFile, setReceiptFile] = useState(null);
     const [supportingFiles, setSupportingFiles] = useState([]);
+    const [documentType, setDocumentType] = useState("");
 
     const [amount, setAmount] = useState("");
+    const [selectedAllocationId, setSelectedAllocationId] = useState("");
+
     const [isScanning, setIsScanning] = useState(false);
     const [ocrStatus, setOcrStatus] = useState("idle");
 
@@ -44,6 +65,7 @@ export default function ExpenditureModal({
     const {
         handleReceiptChange,
         detectedAmount,
+        detectedLabel,
         scanReason
     } = useVerifyReceipt({
         setOcrStatus,
@@ -51,7 +73,8 @@ export default function ExpenditureModal({
         setReceiptFile,
         setAmount,
         amount,
-        receiptFile
+        receiptFile,
+        documentType
     });
 
     const availableAllocations = monthlyAllocations.filter(
@@ -60,6 +83,49 @@ export default function ExpenditureModal({
             allocation.is_spendable === true &&
             Number(allocation.remaining_amount) > 0
     );
+
+    const selectedAllocation = availableAllocations.find(
+        allocation =>
+            String(allocation.id) === String(selectedAllocationId)
+    );
+
+    const numericAmount = Math.max(
+        0,
+        toCents(amount)
+    );
+
+    const allocationRemaining = Math.max(
+        0,
+        toCents(selectedAllocation?.remaining_amount)
+    );
+
+    const reserveRequired = selectedAllocation
+        ? Math.max(0, numericAmount - allocationRemaining)
+        : 0;
+
+    const handleDocumentTypeChange = (event) => {
+        const nextType = event.target.value;
+
+        setDocumentType(nextType);
+        setErrorMessage("");
+
+        if (receiptFile) {
+            handleReceiptChange(receiptFile, nextType);
+        }
+    };
+
+    const handleReceiptUpload = (file) => {
+        if (!documentType) {
+            setErrorMessage(
+                "Please select a document type before uploading a receipt."
+            );
+
+            return;
+        }
+
+        setErrorMessage("");
+        handleReceiptChange(file, documentType);
+    };
 
     useEffect(() => {
         if (successMessage) {
@@ -70,18 +136,37 @@ export default function ExpenditureModal({
 
     const submit = (event) => {
         event.preventDefault();
+        setErrorMessage("");
+
+        if (!documentType) {
+            setErrorMessage(
+                "Please select a document type."
+            );
+
+            return;
+        }
 
         if (isScanning) {
             setErrorMessage(
                 "Please allow the receipt scan to finish."
             );
+
             return;
         }
 
         if (!receiptFile) {
             setErrorMessage(
-                "Please upload an official receipt."
+                "Please upload the required financial document."
             );
+
+            return;
+        }
+
+        if (!selectedAllocation) {
+            setErrorMessage(
+                "Please select an available monthly allocation."
+            );
+
             return;
         }
 
@@ -92,13 +177,14 @@ export default function ExpenditureModal({
             setErrorMessage(
                 "Please enter a valid positive amount."
             );
+
             return;
         }
 
         return handleSubmit(event);
     };
 
-    return (
+    return createPortal(
         <div
             role="dialog"
             aria-modal="true"
@@ -132,7 +218,11 @@ export default function ExpenditureModal({
 
                         <select
                             name="monthly_allocation_id"
-                            defaultValue=""
+                            value={selectedAllocationId}
+                            onChange={event => {
+                                setSelectedAllocationId(event.target.value);
+                                setErrorMessage("");
+                            }}
                             required
                         >
                             <option value="">
@@ -148,16 +238,54 @@ export default function ExpenditureModal({
                                 </option>
                             ))}
                         </select>
+
+                        {selectedAllocation && (
+                            <small className="muted">
+                                Remaining allocation: {peso(allocationRemaining / 100)}
+                            </small>
+                        )}
+                    </label>
+
+                    <label>
+                        <span>
+                            Document Type <small>(Required)</small>
+                        </span>
+
+                        <select
+                            value={documentType}
+                            onChange={handleDocumentTypeChange}
+                            disabled={loading}
+                            required
+                        >
+                            <option value="" disabled>
+                                Select document type
+                            </option>
+
+                            {documentTypes.map(type => (
+                                <option
+                                    key={type.value}
+                                    value={type.value}
+                                >
+                                    {type.label}
+                                </option>
+                            ))}
+                        </select>
+
+                        <small className="muted">
+                            Select the type of document to be scanned.
+                        </small>
                     </label>
 
                     <div className="form-group">
                         <span>
-                            Official Receipt{" "}
+                            Primary Financial Document{" "}
                             <small>(Required)</small>
                         </span>
 
                         <small className="muted">
-                            Upload the receipt to automatically extract the amount.
+                            {documentType
+                                ? "Upload the document to automatically extract the amount."
+                                : "Select a document type before uploading."}
                         </small>
 
                         <div
@@ -166,7 +294,10 @@ export default function ExpenditureModal({
                             }`}
                             onDragOver={event => {
                                 event.preventDefault();
-                                setIsDraggingReceipt(true);
+
+                                if (documentType && !loading) {
+                                    setIsDraggingReceipt(true);
+                                }
                             }}
                             onDragLeave={() =>
                                 setIsDraggingReceipt(false)
@@ -175,8 +306,11 @@ export default function ExpenditureModal({
                                 event.preventDefault();
                                 setIsDraggingReceipt(false);
 
-                                if (event.dataTransfer.files.length > 0) {
-                                    handleReceiptChange(
+                                if (
+                                    !loading &&
+                                    event.dataTransfer.files.length > 0
+                                ) {
+                                    handleReceiptUpload(
                                         event.dataTransfer.files[0]
                                     );
                                 }
@@ -184,8 +318,15 @@ export default function ExpenditureModal({
                         >
                             {!receiptFile && (
                                 <label
-                                    htmlFor="receipt-upload"
+                                    htmlFor={documentType && !loading
+                                        ? "receipt-upload"
+                                        : undefined}
                                     className="drop-zone-label"
+                                    style={{
+                                        cursor: documentType && !loading
+                                            ? "pointer"
+                                            : "not-allowed"
+                                    }}
                                 >
                                     <div className="drop-prompt">
                                         <UploadCloud
@@ -194,8 +335,14 @@ export default function ExpenditureModal({
                                         />
 
                                         <p>
-                                            Drag & drop receipt here or{" "}
-                                            <strong>browse</strong>
+                                            {documentType ? (
+                                                <>
+                                                    Drag & drop receipt here or{" "}
+                                                    <strong>browse</strong>
+                                                </>
+                                            ) : (
+                                                "Select a document type first"
+                                            )}
                                         </p>
                                     </div>
                                 </label>
@@ -223,6 +370,7 @@ export default function ExpenditureModal({
                                     <button
                                         type="button"
                                         aria-label="Remove receipt"
+                                        disabled={loading}
                                         onClick={() =>
                                             handleReceiptChange(null)
                                         }
@@ -237,12 +385,13 @@ export default function ExpenditureModal({
                                 accept=".jpg,.jpeg,.png,application/pdf"
                                 className="file-input-hidden"
                                 id="receipt-upload"
+                                disabled={!documentType || loading}
                                 onChange={event => {
                                     const file = event.target.files[0];
                                     event.target.value = "";
 
                                     if (file) {
-                                        handleReceiptChange(file);
+                                        handleReceiptUpload(file);
                                     }
                                 }}
                             />
@@ -251,23 +400,30 @@ export default function ExpenditureModal({
                         {isScanning && (
                             <div className="ocr-scanning-text">
                                 <ScanLine size={16} />
-                                Extracting amount from receipt...
+                                Extracting amount from document...
                             </div>
                         )}
 
-                        {!isScanning && ocrStatus === "matched" && (
-                            <div className="ocr-warning-box matched">
-                                <div>
-                                    <strong>
-                                        Amount successfully extracted
-                                    </strong>
+                        {!isScanning &&
+                            ocrStatus === "matched" && (
+                                <div className="ocr-warning-box matched">
+                                    <div>
+                                        <strong>
+                                            Amount successfully extracted
+                                        </strong>
 
-                                    <p style={{ margin: "4px 0 0" }}>
-                                        Detected amount: {peso(detectedAmount)}
-                                    </p>
+                                        <p style={{ margin: "4px 0 0" }}>
+                                            Detected amount: {peso(detectedAmount)}
+                                        </p>
+
+                                        {detectedLabel && (
+                                            <p style={{ margin: "4px 0 0" }}>
+                                                Detected label: {detectedLabel}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        )}
+                            )}
 
                         {!isScanning &&
                             ocrStatus === "mismatch" && (
@@ -292,8 +448,8 @@ export default function ExpenditureModal({
                                         {scanReason === "unsupported"
                                             ? "Automatic scanning supports JPG and PNG receipts. Upload an image or enter the amount manually."
                                             : scanReason === "ambiguous"
-                                                ? "Multiple possible totals were detected. Please review the receipt and enter the correct amount."
-                                                : "The receipt total could not be identified. Upload a clearer image or enter the amount manually."}
+                                                ? "Multiple possible totals were detected. Please review the document and enter the correct amount."
+                                                : "The document total could not be identified. Upload a clearer image or enter the amount manually."}
                                     </p>
 
                                     <p style={{ margin: "4px 0 0" }}>
@@ -322,6 +478,23 @@ export default function ExpenditureModal({
                                     ? "Review the extracted amount before confirming."
                                     : "Upload a receipt for automatic extraction or enter the amount manually."}
                         </small>
+
+                        {!isScanning &&
+                            selectedAllocation &&
+                            reserveRequired > 0 && (
+                                <small
+                                    className="reserve-expenditure-warning"
+                                    aria-live="polite"
+                                >
+                                    This expenditure requires{" "}
+
+                                    <strong>
+                                        {peso(reserveRequired / 100)}
+                                    </strong>
+
+                                    {" "}from previously unspent funds, subject to available balance.
+                                </small>
+                            )}
                     </label>
 
                     <label>
@@ -451,6 +624,7 @@ export default function ExpenditureModal({
                                 loading ||
                                 availableAllocations.length === 0 ||
                                 isScanning ||
+                                !documentType ||
                                 !receiptFile
                             }
                         >
@@ -459,6 +633,7 @@ export default function ExpenditureModal({
                     </div>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }

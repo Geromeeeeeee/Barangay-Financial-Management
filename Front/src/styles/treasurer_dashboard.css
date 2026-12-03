@@ -5,14 +5,17 @@
         linear-gradient(135deg, #064e3b 0%, #022c22 100%);
 }
 
-.treasurer-view .dash-eyebrow { color: #facc15; }
+.treasurer-view .dash-eyebrow {
+    color: #facc15;
+}
+
 .treasurer-view .dash-role-badge {
     background: rgba(34, 197, 94, 0.15);
     color: #86efac;
     border-color: rgba(34, 197, 94, 0.3);
 }
 
-.visibility{
+.visibility {
     color: #022c22;
 }
 
@@ -70,4 +73,135 @@
 
 .recent-revenue-list::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
+}
+
+.budget-view-section {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.budget-view-section > .dash-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.budget-view-section > .dash-card > .dash-card-head {
+    min-height: 36px;
+    align-items: center;
+}
+
+.budget-view-section > .dash-card > .dash-card-head h2 {
+    max-width: calc(100% - 190px);
+}
+
+.budget-view-toggle {
+    position: absolute;
+    top: 24px;
+    right: 64px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    background: #f1f5f9;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 9px;
+    box-sizing: border-box;
+}
+
+.budget-view-toggle button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 5px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--card-label, #64748b);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.budget-view-toggle button:hover {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.07);
+}
+
+.budget-view-toggle button.active {
+    background: #047857;
+    border-color: #047857;
+    color: #ffffff;
+}
+
+.budget-view-toggle button.active:hover {
+    background: #065f46;
+    border-color: #065f46;
+    color: #ffffff;
+}
+
+.budget-view-toggle button:focus-visible {
+    outline: 2px solid #10b981;
+    outline-offset: 3px;
+}
+
+[data-theme="dark"] .budget-view-toggle {
+    background: #151c24;
+    border-color: #334155;
+}
+
+[data-theme="dark"] .budget-view-toggle button {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .budget-view-toggle button:hover {
+    background: #25313e;
+    color: #e2e8f0;
+}
+
+[data-theme="dark"] .budget-view-toggle button.active {
+    background: #047857;
+    border-color: #059669;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .budget-view-toggle button.active:hover {
+    background: #065f46;
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .budget-view-section > .dash-card > .dash-card-head {
+        min-height: 76px;
+        align-items: flex-start;
+    }
+
+    .budget-view-section > .dash-card > .dash-card-head h2 {
+        max-width: calc(100% - 36px);
+    }
+
+    .budget-view-toggle {
+        top: 58px;
+        right: 24px;
+    }
+
+    .budget-view-toggle button {
+        padding: 5px 10px;
+        font-size: 0.72rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .budget-view-toggle button {
+        transition: none;
+    }
 }

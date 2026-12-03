@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import '../styles/auth.css';
+import "../styles/auth.css";
 import useAuth from "../custom_hooks/use_auth";
 import { useErr } from "../custom_hooks/use_err";
 import { useStat } from "../custom_hooks/use_stat";
 import { validateInviteCode } from "../custom_hooks/use_invite";
+import { validateRegistration } from "../utils/input_validation";
 import sealLogo from "../assets/barangay-malagasang-logo.jpg";
 import Splash_Screen from "../components/splash_screen";
 import ForgotPasswordModal from "../components/forgot_password_modal";
@@ -29,10 +30,73 @@ function EyeIcon({ open }) {
     );
 }
 
-function PasswordField({ label, name, value, onChange, show, toggleShow }) {
+function FieldError({ message }) {
+    if (!message) return null;
+
+    return (
+        <small
+            role="alert"
+            style={{
+                color: "#b91c1c",
+                fontSize: "0.75rem",
+                lineHeight: "1.5",
+                fontWeight: 500,
+                marginTop: "3px"
+            }}
+        >
+            {message}
+        </small>
+    );
+}
+
+function ValidatedField({
+    label,
+    name,
+    type = "text",
+    placeholder,
+    value,
+    onChange,
+    error,
+    autoComplete
+}) {
     return (
         <label className="field">
             <span>{label}</span>
+
+            <input
+                type={type}
+                placeholder={placeholder}
+                required
+                name={name}
+                value={value}
+                onChange={onChange}
+                autoComplete={autoComplete}
+                aria-invalid={Boolean(error)}
+                style={error ? {
+                    borderColor: "#dc2626",
+                    boxShadow: "0 0 0 2px rgba(220, 38, 38, 0.08)"
+                } : undefined}
+            />
+
+            <FieldError message={error} />
+        </label>
+    );
+}
+
+function PasswordField({
+    label,
+    name,
+    value,
+    onChange,
+    show,
+    toggleShow,
+    error,
+    autoComplete
+}) {
+    return (
+        <label className="field">
+            <span>{label}</span>
+
             <div className="password-wrap">
                 <input
                     type={show ? "text" : "password"}
@@ -41,49 +105,94 @@ function PasswordField({ label, name, value, onChange, show, toggleShow }) {
                     name={name}
                     value={value}
                     onChange={onChange}
+                    autoComplete={autoComplete}
+                    aria-invalid={Boolean(error)}
+                    style={error ? {
+                        borderColor: "#dc2626",
+                        boxShadow: "0 0 0 2px rgba(220, 38, 38, 0.08)"
+                    } : undefined}
                 />
-                <button type="button" className="password-toggle" onClick={toggleShow}>
+
+                <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={toggleShow}
+                    aria-label={show ? "Hide password" : "Show password"}
+                >
                     <EyeIcon open={show} />
                 </button>
             </div>
+
+            <FieldError message={error} />
         </label>
     );
 }
 
-function InviteCodeField({ code, setCode, status, message }) {
+function InviteCodeField({
+    code,
+    setCode,
+    status,
+    message
+}) {
     const formatInviteCode = (value) => {
-        const cleaned = value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        const cleaned = value
+            .replace(/[^a-zA-Z0-9]/g, "")
+            .toUpperCase();
+
         let formatted = cleaned;
-        
+
         if (cleaned.length > 5) {
             formatted = `${cleaned.slice(0, 5)}-${cleaned.slice(5)}`;
         }
-        
+
         if (cleaned.length > 9) {
             formatted = `${cleaned.slice(0, 5)}-${cleaned.slice(5, 9)}-${cleaned.slice(9, 13)}`;
         }
-        
+
         return formatted;
     };
 
     return (
         <label className="field">
             <span>Invite code</span>
+
             <div className={`invite-wrap invite-${status || "idle"}`}>
                 <input
                     type="text"
                     placeholder="MAL2A-B961-1A8F"
                     required
                     value={code}
-                    onChange={(e) => setCode(formatInviteCode(e.target.value))}
+                    onChange={(event) =>
+                        setCode(formatInviteCode(event.target.value))
+                    }
                     className="invite-input"
                     maxLength={15}
                 />
-                {status === "checking" && <span className="invite-badge">Checking…</span>}
-                {status === "valid" && <span className="invite-badge invite-valid">✓</span>}
-                {status === "invalid" && <span className="invite-badge invite-invalid">✕</span>}
+
+                {status === "checking" && (
+                    <span className="invite-badge">
+                        Checking…
+                    </span>
+                )}
+
+                {status === "valid" && (
+                    <span className="invite-badge invite-valid">
+                        ✓
+                    </span>
+                )}
+
+                {status === "invalid" && (
+                    <span className="invite-badge invite-invalid">
+                        ✕
+                    </span>
+                )}
             </div>
-            {message && <small className={`invite-msg invite-msg-${status}`}>{message}</small>}
+
+            {message && (
+                <small className={`invite-msg invite-msg-${status}`}>
+                    {message}
+                </small>
+            )}
         </label>
     );
 }
@@ -92,6 +201,7 @@ export default function Auth_Page() {
     const [isLogin, setIsLogin] = useState(true);
     const [stat, setStat] = useStat();
     const [err, setErr] = useErr();
+
     const [showSplash, setShowSplash] = useState(true);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPass, setShowConfirmPass] = useState(false);
@@ -102,153 +212,433 @@ export default function Auth_Page() {
     const [codeStatus, setCodeStatus] = useState(null);
     const [codeMessage, setCodeMessage] = useState("");
 
-    const { handleSubmit, handleFormChange, accountDetails } = useAuth({
-        isLogin, setErr, setStat, setIsLogin, inviteCode
+    const [touchedFields, setTouchedFields] = useState({});
+    const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+
+    const {
+        handleSubmit,
+        handleFormChange,
+        accountDetails
+    } = useAuth({
+        isLogin,
+        setErr,
+        setStat,
+        setIsLogin,
+        inviteCode
     });
 
-    const loginPhotos = [photo1, photo2, photo3, photo4, photo5, photo6];
+    const loginPhotos = [
+        photo1,
+        photo2,
+        photo3,
+        photo4,
+        photo5,
+        photo6
+    ];
+
+    const validationErrors = isLogin
+        ? {}
+        : validateRegistration(accountDetails);
+
+    const getFieldError = (name) => {
+        if (isLogin) return null;
+
+        if (!attemptedSubmit && !touchedFields[name]) {
+            return null;
+        }
+
+        return validationErrors[name] || null;
+    };
+
+    const handleValidatedChange = (event) => {
+        const { name } = event.target;
+
+        if (!isLogin) {
+            setTouchedFields(previous => ({
+                ...previous,
+                [name]: true
+            }));
+        }
+
+        handleFormChange(event);
+    };
+
+    const handleValidatedSubmit = (event) => {
+        event.preventDefault();
+
+        if (!isLogin) {
+            setAttemptedSubmit(true);
+
+            if (codeStatus !== "valid") {
+                setErr("Please enter a valid invite code.");
+                return;
+            }
+
+            if (Object.keys(validationErrors).length > 0) {
+                setErr(
+                    "Please correct the invalid information before registering."
+                );
+                return;
+            }
+        }
+
+        return handleSubmit(event);
+    };
 
     useEffect(() => {
-        const timer = setTimeout(() => setShowSplash(false), 2200);
+        const timer = setTimeout(
+            () => setShowSplash(false),
+            2200
+        );
+
         return () => clearTimeout(timer);
     }, []);
 
     useEffect(() => {
+        let cancelled = false;
+
         if (!inviteCode || isLogin) {
             setCodeStatus(null);
             setCodeMessage("");
             return;
         }
+
         setCodeStatus("checking");
-        const t = setTimeout(async () => {
-            const res = await validateInviteCode(inviteCode.trim());
-            if (res.valid) {
-                setCodeStatus("valid");
-                setCodeMessage(`Code valid for role: ${res.role}`);
-            } else {
+        setCodeMessage("");
+
+        const timer = setTimeout(async () => {
+            try {
+                const response = await validateInviteCode(
+                    inviteCode.trim()
+                );
+
+                if (cancelled) return;
+
+                if (response.valid) {
+                    setCodeStatus("valid");
+
+                    setCodeMessage(
+                        `Code valid for role: ${response.role}`
+                    );
+                } else {
+                    setCodeStatus("invalid");
+
+                    setCodeMessage(
+                        response.message ||
+                        "Invalid or expired code"
+                    );
+                }
+
+            } catch {
+                if (cancelled) return;
+
                 setCodeStatus("invalid");
-                setCodeMessage(res.message || "Invalid or expired code");
+                setCodeMessage(
+                    "Unable to validate invite code. Please try again."
+                );
             }
         }, 500);
-        return () => clearTimeout(t);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
     }, [inviteCode, isLogin]);
+
+    useEffect(() => {
+        setTouchedFields({});
+        setAttemptedSubmit(false);
+    }, [isLogin]);
 
     const handleToggleMode = (mode) => {
         setIsTransitioning(true);
+        setTouchedFields({});
+        setAttemptedSubmit(false);
+        setErr("");
+        setStat("");
+
         setTimeout(() => {
             setIsLogin(mode);
             setIsTransitioning(false);
         }, 200);
     };
 
-    if (showSplash) return <Splash_Screen />;
+    if (showSplash) {
+        return <Splash_Screen />;
+    }
 
     return (
         <main className="auth-page">
-            <div className={`auth-shell-container ${isTransitioning ? 'fade-scale-out' : 'fade-scale-in'}`}>
+            <div
+                className={`auth-shell-container ${
+                    isTransitioning
+                        ? "fade-scale-out"
+                        : "fade-scale-in"
+                }`}
+            >
                 <div className={isLogin ? "auth-shell" : "auth-shell-centered"}>
-                    
-                    <div className={`auth-form-side ${!isLogin ? 'signup-view' : ''}`}>
-                        
+
+                    <div className={`auth-form-side ${!isLogin ? "signup-view" : ""}`}>
+
                         {isLogin && (
                             <div className="brand-mark stagger-1">
                                 <div className="brand-icon">
-                                    <img src={sealLogo} alt="Seal" className="brand-icon-img" />
+                                    <img
+                                        src={sealLogo}
+                                        alt="Seal"
+                                        className="brand-icon-img"
+                                    />
                                 </div>
+
                                 <div>
-                                    <div className="brand-name">Barangay Malagasang II-A</div>
-                                    <div className="brand-sub">Management System</div>
+                                    <div className="brand-name">
+                                        Barangay Malagasang II-A
+                                    </div>
+
+                                    <div className="brand-sub">
+                                        Management System
+                                    </div>
                                 </div>
                             </div>
                         )}
 
                         <div className="form-header stagger-2">
                             {!isLogin && (
-                                <button 
-                                    type="button" 
-                                    className="back-btn" 
+                                <button
+                                    type="button"
+                                    className="back-btn"
                                     onClick={() => handleToggleMode(true)}
                                 >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '16px', height: '16px', marginRight: '6px' }}>
-                                        <line x1="19" y1="12" x2="5" y2="12" />
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        style={{
+                                            width: "16px",
+                                            height: "16px",
+                                            marginRight: "6px"
+                                        }}
+                                    >
+                                        <line
+                                            x1="19"
+                                            y1="12"
+                                            x2="5"
+                                            y2="12"
+                                        />
+
                                         <polyline points="12 19 5 12 12 5" />
                                     </svg>
+
                                     Back to Sign In
                                 </button>
                             )}
-                            <h1>{isLogin ? "Welcome" : "Register an account"}</h1>
-                            {!isLogin && <p>You'll need an invite code from your barangay administrator.</p>}
+
+                            <h1>
+                                {isLogin
+                                    ? "Welcome"
+                                    : "Register an account"}
+                            </h1>
+
+                            {!isLogin && (
+                                <p>
+                                    You'll need an invite code from your barangay administrator.
+                                </p>
+                            )}
                         </div>
 
-                        {err && <div className="alert alert-error stagger-3">{err}</div>}
-                        {stat && <div className="alert alert-success stagger-3">{stat}</div>}
+                        {err && (
+                            <div className="alert alert-error stagger-3">
+                                {err}
+                            </div>
+                        )}
 
-                        <form onSubmit={handleSubmit} className="auth-form stagger-4">
-                            
+                        {stat && (
+                            <div className="alert alert-success stagger-3">
+                                {stat}
+                            </div>
+                        )}
+
+                        <form
+                            onSubmit={handleValidatedSubmit}
+                            className="auth-form stagger-4"
+                        >
                             {!isLogin ? (
                                 <>
-                                    <InviteCodeField code={inviteCode} setCode={setInviteCode} status={codeStatus} message={codeMessage} />
-                                    
+                                    <InviteCodeField
+                                        code={inviteCode}
+                                        setCode={setInviteCode}
+                                        status={codeStatus}
+                                        message={codeMessage}
+                                    />
+
                                     <div className="field-row">
-                                        <label className="field">
-                                            <span>First name</span>
-                                            <input type="text" placeholder="Juan" required name="firstName" value={accountDetails.firstName} onChange={handleFormChange} />
-                                        </label>
-                                        <label className="field">
-                                            <span>Last name</span>
-                                            <input type="text" placeholder="Dela Cruz" required name="lastName" value={accountDetails.lastName} onChange={handleFormChange} />
-                                        </label>
+                                        <ValidatedField
+                                            label="First name"
+                                            name="firstName"
+                                            placeholder="Juan"
+                                            value={accountDetails.firstName}
+                                            onChange={handleValidatedChange}
+                                            error={getFieldError("firstName")}
+                                            autoComplete="given-name"
+                                        />
+
+                                        <ValidatedField
+                                            label="Last name"
+                                            name="lastName"
+                                            placeholder="Dela Cruz"
+                                            value={accountDetails.lastName}
+                                            onChange={handleValidatedChange}
+                                            error={getFieldError("lastName")}
+                                            autoComplete="family-name"
+                                        />
                                     </div>
-                                    
+
                                     <div className="field-row">
-                                        <label className="field">
-                                            <span>Email address</span>
-                                            <input type="email" placeholder="juan@example.com" required name="email" value={accountDetails.email} onChange={handleFormChange} />
-                                        </label>
-                                        <label className="field">
-                                            <span>Username</span>
-                                            <input type="text" placeholder="Enter your username" required name="userName" value={accountDetails.userName} onChange={handleFormChange} />
-                                        </label>
+                                        <ValidatedField
+                                            label="Email address"
+                                            name="email"
+                                            type="email"
+                                            placeholder="juan@example.com"
+                                            value={accountDetails.email}
+                                            onChange={handleValidatedChange}
+                                            error={getFieldError("email")}
+                                            autoComplete="email"
+                                        />
+
+                                        <ValidatedField
+                                            label="Username"
+                                            name="userName"
+                                            placeholder="Enter your username"
+                                            value={accountDetails.userName}
+                                            onChange={handleValidatedChange}
+                                            error={getFieldError("userName")}
+                                            autoComplete="username"
+                                        />
                                     </div>
                                 </>
                             ) : (
-                                <label className="field">
-                                    <span>Username</span>
-                                    <input type="text" placeholder="Enter your username" required name="userName" value={accountDetails.userName} onChange={handleFormChange} />
-                                </label>
+                                <ValidatedField
+                                    label="Username"
+                                    name="userName"
+                                    placeholder="Enter your username"
+                                    value={accountDetails.userName}
+                                    onChange={handleFormChange}
+                                    autoComplete="username"
+                                />
                             )}
 
-                            <PasswordField label="Password" name="password" value={accountDetails.password} onChange={handleFormChange} show={showPassword} toggleShow={() => setShowPassword(!showPassword)} />
+                            <PasswordField
+                                label="Password"
+                                name="password"
+                                value={accountDetails.password}
+                                onChange={handleValidatedChange}
+                                show={showPassword}
+                                toggleShow={() =>
+                                    setShowPassword(!showPassword)
+                                }
+                                error={getFieldError("password")}
+                                autoComplete={
+                                    isLogin
+                                        ? "current-password"
+                                        : "new-password"
+                                }
+                            />
 
                             {!isLogin && (
                                 <>
-                                    <PasswordField label="Confirm password" name="confirmPass" value={accountDetails.confirmPass} onChange={handleFormChange} show={showConfirmPass} toggleShow={() => setShowConfirmPass(!showConfirmPass)} />
-                                    
+                                    <PasswordField
+                                        label="Confirm password"
+                                        name="confirmPass"
+                                        value={accountDetails.confirmPass}
+                                        onChange={handleValidatedChange}
+                                        show={showConfirmPass}
+                                        toggleShow={() =>
+                                            setShowConfirmPass(!showConfirmPass)
+                                        }
+                                        error={getFieldError("confirmPass")}
+                                        autoComplete="new-password"
+                                    />
+
                                     <div className="info-note">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <circle
+                                                cx="12"
+                                                cy="12"
+                                                r="10"
+                                            />
+
+                                            <line
+                                                x1="12"
+                                                y1="16"
+                                                x2="12"
+                                                y2="12"
+                                            />
+
+                                            <line
+                                                x1="12"
+                                                y1="8"
+                                                x2="12.01"
+                                                y2="8"
+                                            />
                                         </svg>
-                                        <span>Use the exact email address that received the invite code.</span>
+
+                                        <span>
+                                            Use the exact email address that received the invite code.
+                                        </span>
                                     </div>
                                 </>
                             )}
 
                             {isLogin && (
-                                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
-                               <button type="button" className="forgot" onClick={() => setShowForgot(true)}>
-                                      Forgot password?
-                                         </button>
-                                 </div>
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        justifyContent: "flex-end",
+                                        marginBottom: "16px"
+                                    }}
+                                >
+                                    <button
+                                        type="button"
+                                        className="forgot"
+                                        onClick={() => setShowForgot(true)}
+                                    >
+                                        Forgot password?
+                                    </button>
+                                </div>
                             )}
 
-                            <button className="submit-button" type="submit" disabled={!isLogin && codeStatus !== "valid"}>
-                                {isLogin ? "Sign in" : "Register account"}
+                            <button
+                                className="submit-button"
+                                type="submit"
+                                disabled={
+                                    !isLogin &&
+                                    codeStatus !== "valid"
+                                }
+                            >
+                                {isLogin
+                                    ? "Sign in"
+                                    : "Register account"}
                             </button>
 
                             {isLogin && (
                                 <p className="auth-switch">
                                     Need access?{" "}
-                                    <button type="button" className="link-btn" onClick={() => handleToggleMode(false)}>
+
+                                    <button
+                                        type="button"
+                                        className="link-btn"
+                                        onClick={() => handleToggleMode(false)}
+                                    >
                                         Register an account
                                     </button>
                                 </p>
@@ -260,37 +650,52 @@ export default function Auth_Page() {
                         <aside className="auth-brand-side">
                             <div className="auth-brand-slideshow">
                                 {loginPhotos.map((photo, index) => (
-                                    <div 
+                                    <div
                                         key={index}
                                         className="auth-brand-slide"
-                                        style={{ 
+                                        style={{
                                             backgroundImage: `url(${photo})`,
-                                            animationDelay: `${index * 5}s` 
+                                            animationDelay: `${index * 5}s`
                                         }}
-                                    ></div>
+                                    />
                                 ))}
                             </div>
-                            
-                            <div className="auth-brand-overlay"></div>
+
+                            <div className="auth-brand-overlay" />
 
                             <div className="brand-side-content">
                                 <div className="seal-wrap">
-                                    <img src={sealLogo} alt="Seal" className="seal-img" />
+                                    <img
+                                        src={sealLogo}
+                                        alt="Seal"
+                                        className="seal-img"
+                                    />
                                 </div>
-                                <h2 className="welcome-title">Welcome to Barangay Malagasang II-A</h2>
+
+                                <h2 className="welcome-title">
+                                    Welcome to Barangay Malagasang II-A
+                                </h2>
+
                                 <div className="welcome-divider" />
+
                                 <p className="welcome-text">
                                     "Sign in to access official barangay records, fund management, and community services."
                                 </p>
                             </div>
-                            <div className="brand-footer">City of Imus · Cavite</div>
+
+                            <div className="brand-footer">
+                                City of Imus · Cavite
+                            </div>
                         </aside>
                     )}
-
                 </div>
             </div>
-            
-            {showForgot && <ForgotPasswordModal onClose={() => setShowForgot(false)} />}
+
+            {showForgot && (
+                <ForgotPasswordModal
+                    onClose={() => setShowForgot(false)}
+                />
+            )}
         </main>
     );
 }

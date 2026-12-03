@@ -1,8 +1,10 @@
 <?php
+
 session_start();
 
 require_once '../../header.php';
 require_once '../../classes/audit.php';
+require_once '../../helpers/input_validation.php';
 
 if (!isset($_SESSION['uid'])) {
     http_response_code(401);
@@ -17,6 +19,41 @@ if (!isset($_SESSION['uid'])) {
 
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $conditions = [];
+        $parameters = [];
+
+        if (
+            isset($_GET['receipt_id']) &&
+            $_GET['receipt_id'] !== ''
+        ) {
+            if (!InputValidation::isValidId($_GET['receipt_id'])) {
+                throw new InvalidArgumentException(
+                    'Invalid receipt ID.'
+                );
+            }
+
+            $conditions[] = 'a.revenue_id = :receipt_id';
+
+            $parameters['receipt_id'] =
+                (int)$_GET['receipt_id'];
+        }
+
+        if (
+            isset($_GET['subcategory_id']) &&
+            $_GET['subcategory_id'] !== ''
+        ) {
+            if (!InputValidation::isValidId($_GET['subcategory_id'])) {
+                throw new InvalidArgumentException(
+                    'Invalid budget item ID.'
+                );
+            }
+
+            $conditions[] = 'a.subcategory_id = :subcategory_id';
+
+            $parameters['subcategory_id'] =
+                (int)$_GET['subcategory_id'];
+        }
+
         $receipts = $pdo->query("
             SELECT
                 r.id,
@@ -40,29 +77,6 @@ try {
                 r.source
             ORDER BY r.receipt_date DESC, r.id DESC
         ")->fetchAll(PDO::FETCH_ASSOC);
-
-        $conditions = [];
-        $parameters = [];
-
-        if (
-            isset($_GET['receipt_id']) &&
-            $_GET['receipt_id'] !== ''
-        ) {
-            $conditions[] = 'a.revenue_id = :receipt_id';
-
-            $parameters['receipt_id'] =
-                (int)$_GET['receipt_id'];
-        }
-
-        if (
-            isset($_GET['subcategory_id']) &&
-            $_GET['subcategory_id'] !== ''
-        ) {
-            $conditions[] = 'a.subcategory_id = :subcategory_id';
-
-            $parameters['subcategory_id'] =
-                (int)$_GET['subcategory_id'];
-        }
 
         $where = $conditions
             ? 'WHERE ' . implode(' AND ', $conditions)
@@ -89,8 +103,12 @@ try {
                     0.00,
                     a.amount - COALESCE(SUM(e.amount), 0)
                 ) AS remaining_amount,
-                (YEAR(a.allocation_date) < YEAR(CURDATE())) AS is_previous_year,
-                (YEAR(a.allocation_date) = YEAR(CURDATE())) AS is_spendable,
+                (
+                    YEAR(a.allocation_date) < YEAR(CURDATE())
+                ) AS is_previous_year,
+                (
+                    YEAR(a.allocation_date) = YEAR(CURDATE())
+                ) AS is_spendable,
                 (
                     DATE_ADD(a.allocation_date, INTERVAL 1 MONTH) <= CURDATE()
                     AND a.amount - COALESCE(SUM(e.amount), 0) > 0
@@ -130,18 +148,37 @@ try {
         ");
 
         $history->execute($parameters);
+
         $historyRows = $history->fetchAll(PDO::FETCH_ASSOC);
+
         foreach ($historyRows as &$row) {
-            $row['is_previous_year'] = (bool)$row['is_previous_year'];
-            $row['is_spendable'] = (bool)$row['is_spendable'];
-            $row['unspent_warning'] = (bool)$row['unspent_warning'];
+            $row['is_previous_year'] =
+                (bool)$row['is_previous_year'];
+
+            $row['is_spendable'] =
+                (bool)$row['is_spendable'];
+
+            $row['unspent_warning'] =
+                (bool)$row['unspent_warning'];
         }
+
         unset($row);
 
         echo json_encode([
             'status' => 'success',
             'receipts' => $receipts,
             'history' => $historyRows
+        ]);
+
+        exit();
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Invalid request method.'
         ]);
 
         exit();
@@ -167,14 +204,74 @@ try {
     $data = json_decode(
         file_get_contents('php://input'),
         true
-    ) ?: [];
+    );
 
-    $revenueId = (int)($data['revenue_id'] ?? 0);
-    $subcategoryId = (int)($data['subcategory_id'] ?? 0);
+    if (
+        json_last_error() !== JSON_ERROR_NONE ||
+        !is_array($data)
+    ) {
+        throw new InvalidArgumentException(
+            'Invalid request data.'
+        );
+    }
+
     $itemType = $data['item_type'] ?? 'existing';
-    $categoryId = (int)($data['category_id'] ?? 0);
-    $itemName = trim((string)($data['name'] ?? ''));
-    $amount = round((float)($data['amount'] ?? 0), 2);
+
+    if (!in_array($itemType, ['existing', 'new'], true)) {
+        throw new InvalidArgumentException(
+            'Invalid budget item type.'
+        );
+    }
+
+    if (!InputValidation::isValidId($data['revenue_id'] ?? null)) {
+        throw new InvalidArgumentException(
+            'Please select a valid monthly receipt.'
+        );
+    }
+
+    if (!InputValidation::isValidMoney($data['amount'] ?? null)) {
+        throw new InvalidArgumentException(
+            'Please enter a valid positive allocation amount.'
+        );
+    }
+
+    $revenueId = (int)$data['revenue_id'];
+
+    $subcategoryId = 0;
+    $categoryId = 0;
+    $itemName = '';
+
+    $amount = round(
+        (float)$data['amount'],
+        2
+    );
+
+    if ($itemType === 'existing') {
+        if (!InputValidation::isValidId($data['subcategory_id'] ?? null)) {
+            throw new InvalidArgumentException(
+                'An existing budget item is required.'
+            );
+        }
+
+        $subcategoryId = (int)$data['subcategory_id'];
+    }
+
+    if ($itemType === 'new') {
+        if (!InputValidation::isValidId($data['category_id'] ?? null)) {
+            throw new InvalidArgumentException(
+                'Please select a valid parent category.'
+            );
+        }
+
+        if (!InputValidation::isValidFinancialText($data['name'] ?? null, 120)) {
+            throw new InvalidArgumentException(
+                'Please enter a valid budget item name containing 1-120 characters.'
+            );
+        }
+
+        $categoryId = (int)$data['category_id'];
+        $itemName = trim($data['name']);
+    }
 
     $manilaTimezone = new DateTimeZone('Asia/Manila');
 
@@ -183,9 +280,16 @@ try {
         $manilaTimezone
     ))->format('Y-m-d');
 
-    $allocationDate = (string)(
-        $data['allocation_date'] ?? $today
-    );
+    $allocationDate = $data['allocation_date'] ?? $today;
+
+    if (
+        !is_string($allocationDate) ||
+        !preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $allocationDate)
+    ) {
+        throw new InvalidArgumentException(
+            'Please enter a valid allocation date.'
+        );
+    }
 
     $parsedDate = DateTimeImmutable::createFromFormat(
         '!Y-m-d',
@@ -194,35 +298,17 @@ try {
     );
 
     if (
-        $revenueId < 1 ||
-        !in_array($itemType, ['existing', 'new'], true) ||
-        $amount <= 0 ||
         !$parsedDate ||
         $parsedDate->format('Y-m-d') !== $allocationDate
     ) {
         throw new InvalidArgumentException(
-            'A valid receipt, budget item, positive amount, and allocation date are required.'
+            'Please enter a valid allocation date.'
         );
     }
 
     if ($allocationDate < $today) {
         throw new InvalidArgumentException(
             'The allocation date cannot be earlier than today.'
-        );
-    }
-
-    if ($itemType === 'existing' && $subcategoryId < 1) {
-        throw new InvalidArgumentException(
-            'An existing budget item is required.'
-        );
-    }
-
-    if (
-        $itemType === 'new' &&
-        ($categoryId < 1 || $itemName === '')
-    ) {
-        throw new InvalidArgumentException(
-            'A parent category and name are required for a new budget item.'
         );
     }
 
@@ -253,7 +339,8 @@ try {
         $subcategory = $pdo->prepare('
             SELECT id, name
             FROM budget_subcategories
-            WHERE id = :id AND is_active = 1
+            WHERE id = :id
+                AND is_active = 1
         ');
 
         $subcategory->execute([
@@ -546,7 +633,7 @@ try {
         'id' => $allocationId
     ]);
 
-} catch (Exception $e) {
+} catch (InvalidArgumentException $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
@@ -556,5 +643,21 @@ try {
     echo json_encode([
         'status' => 'error',
         'message' => $e->getMessage()
+    ]);
+
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    error_log(
+        'Monthly allocation error: ' . $e->getMessage()
+    );
+
+    http_response_code(500);
+
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Unable to process monthly allocation. Please try again.'
     ]);
 }

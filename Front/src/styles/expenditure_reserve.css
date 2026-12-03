@@ -1,0 +1,132 @@
+.previous-funds-summary {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    margin-top: 12px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--card-label, #64748b);
+}
+
+.previous-funds-summary strong {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.previous-funds-summary small {
+    font-size: 0.75rem;
+    color: var(--card-label, #64748b);
+}
+
+.previous-funds-deduction {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 4px 6px;
+    margin-top: 1px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #b45309;
+}
+
+.previous-funds-deduction strong {
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.reserve-remaining {
+    color: #047857 !important;
+}
+
+.reserve-used {
+    color: #b45309 !important;
+}
+
+.allocation-history-row .reserve-allocation-excess {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #b45309;
+    overflow-wrap: anywhere;
+}
+
+.allocation-history-row .previous-year-notice {
+    display: block;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.expenditure-form .reserve-expenditure-warning {
+    display: block;
+    margin-top: 5px;
+    padding: 9px 12px;
+    border: 1px solid #fde68a;
+    border-radius: 7px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 0.78rem;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.expenditure-form .reserve-expenditure-warning strong {
+    color: inherit;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .reserve-remaining {
+    color: #34d399 !important;
+}
+
+[data-theme="dark"] .reserve-used,
+[data-theme="dark"] .allocation-history-row .reserve-allocation-excess {
+    color: #fbbf24 !important;
+}
+
+[data-theme="dark"] .previous-funds-deduction {
+    color: #fbbf24;
+}
+
+[data-theme="dark"] .previous-funds-deduction strong {
+    color: inherit;
+}
+
+[data-theme="dark"] .allocation-history-row .previous-year-notice {
+    color: #f87171;
+}
+
+[data-theme="dark"] .expenditure-form .reserve-expenditure-warning {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.25);
+    color: #fcd34d;
+}
+
+@media (max-width: 480px) {
+    .previous-funds-summary {
+        font-size: 0.8rem;
+    }
+
+    .previous-funds-summary strong {
+        font-size: 0.88rem;
+    }
+
+    .previous-funds-summary small {
+        font-size: 0.7rem;
+    }
+
+    .previous-funds-deduction {
+        font-size: 0.75rem;
+    }
+
+    .previous-funds-deduction strong {
+        font-size: 0.8rem;
+    }
+}
